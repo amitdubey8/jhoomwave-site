@@ -25,7 +25,7 @@
     love: {
       label: "Valentine's", greet: 'For My Love', names: 2,
       n1: 'Their name', ph1: 'Like Simran', def1: 'Simran',
-      n2: 'Your name', ph2: 'Like Amit', opt2: true,
+      n2: 'Your name', ph2: 'Like Arjun', opt2: true,
       line: function (a, b) { return b ? a + ', from ' + b + ' with all my love' : a + ', you are my favourite song'; },
       src: '/audio/music/chaand_se_zyada_preview.mp3', voice: 'Duet',
       rel: ['Wife', 'Husband', 'Girlfriend', 'Boyfriend', 'Fiancée', 'Fiancé'],
