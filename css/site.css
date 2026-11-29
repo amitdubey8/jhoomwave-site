@@ -47,3 +47,6 @@ section{padding-block:clamp(64px,9vw,112px)}
 .legal .todo{padding:12px 14px;border:1px dashed var(--gold);border-radius:12px;color:var(--gold);font-size:14px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}}
+/* region pricing (js/jw-currency.js): a price span looks exactly like the text around it */
+[data-inr]{display:inline!important;color:inherit!important;font:inherit!important;margin:0!important;padding:0!important;background:none!important}
+[data-region-only][hidden]{display:none!important}
