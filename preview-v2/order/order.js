@@ -3,9 +3,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var OCC = { bday: '🎂 Happy Birthday', anniv: '💕 Happy Anniversary', shaadi: '💍 Shaadi Mubarak', bhajan: '🙏 Mangal Bhajan', kids: '🧸 Bachche ke liye', other: '✨ Khaas din' };
-  var OCC_TXT = { bday: 'Birthday', anniv: 'Anniversary', shaadi: 'Shaadi', bhajan: 'Bhajan', kids: 'Bachche ka gaana', other: 'Kuch aur' };
-  var TIER = { naam: ['Naam wala gaana', 99], kahani: ['Kahani wala gaana', 249], premium: ['Premium', 499] };
+  var OCC = { bday: '🎂 Happy Birthday', anniv: '💕 Happy Anniversary', shaadi: '💍 Shaadi Mubarak', bhajan: '🙏 A family bhajan', kids: '🧸 For a little one', other: '✨ A special day' };
+  var OCC_TXT = { bday: 'Birthday', anniv: 'Anniversary', shaadi: 'Shaadi', bhajan: 'Bhajan', kids: 'Kids song', other: 'Other' };
+  var TIER = { naam: ['Name song', 99], kahani: ['Story song', 249], premium: ['Premium', 499] };
   var clean = function (s, n) { return (s || '').replace(/[<>{}\[\]\\]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, n || 60); };
   var q = new URLSearchParams(location.search);
   var st = { occ: OCC[q.get('occ')] ? q.get('occ') : 'bday', tier: TIER[q.get('tier')] ? q.get('tier') : 'naam' };
@@ -16,10 +16,10 @@
   function paint() {
     var n = clean(nm.value, 40);
     $('pOcc').textContent = OCC[st.occ];
-    $('pName').textContent = n || 'Unka naam';
+    $('pName').textContent = n || 'Their name';
     $('pName').classList.toggle('empty', !n);
     var rel = $('rel').value, from = clean($('from').value, 40);
-    $('pFrom').textContent = from ? from + ' ki taraf se' + (rel ? ' (' + rel + ')' : '') : (rel ? rel + ' ki taraf se, pyaar ke saath' : 'Aapki taraf se, pyaar ke saath');
+    $('pFrom').textContent = from ? 'With love, from ' + from + (rel ? ' (' + rel.toLowerCase() + ')' : '') : (rel ? 'With love, from their ' + rel.toLowerCase() : 'With love, from you');
     var sum = [$('lang').value + ' · ' + $('voice').value];
     var s = clean(story.value, 600); if (s) sum.push('“' + (s.length > 70 ? s.slice(0, 70) + '…' : s) + '”');
     $('pSum').innerHTML = ''; sum.forEach(function (x) { var li = document.createElement('li'); li.textContent = x; $('pSum').appendChild(li); });
@@ -55,7 +55,7 @@
   }
   $('f1').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (clean(nm.value, 40).length < 2) { $('e1').textContent = 'Pehle unka naam likho 🙂'; nm.focus(); return; }
+    if (clean(nm.value, 40).length < 2) { $('e1').textContent = 'Type their name first 🙂'; nm.focus(); return; }
     $('e1').textContent = ''; show('f2');
     try { track('order_step2', { occasion: st.occ, tier: st.tier }); } catch (x) {}
   });
@@ -76,16 +76,16 @@
   $('f2').addEventListener('submit', async function (e) {
     e.preventDefault();
     var raw = $('wa').value.replace(/[^\d+]/g, ''), num = raw.replace(/^\+?91/, '');
-    if (!/^[6-9]\d{9}$/.test(num) && !/^\+\d{8,15}$/.test(raw)) { $('e2').textContent = 'Sahi WhatsApp number likho (10 digit).'; $('wa').focus(); return; }
-    if (!$('ok').checked) { $('e2').textContent = 'Tick karo taaki hum aapko preview bhej sakein.'; return; }
-    $('e2').textContent = ''; var btn = $('send'); btn.disabled = true; btn.textContent = 'Bhej rahe hain…';
+    if (!/^[6-9]\d{9}$/.test(num) && !/^\+\d{8,15}$/.test(raw)) { $('e2').textContent = 'Please enter a valid WhatsApp number (10 digits).'; $('wa').focus(); return; }
+    if (!$('ok').checked) { $('e2').textContent = 'Please tick the box so we can send you the preview.'; return; }
+    $('e2').textContent = ''; var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
     var contact = raw.charAt(0) === '+' ? raw : '+91 ' + num;
     var r = { ok: false };
     try {
       r = await window.jwSendEnquiry({ kind: 'song_order', name: clean($('from').value, 40) || ('For ' + clean(nm.value, 40)), contact: contact,
         message: message(), consent: true, trap: $('web').value });
     } catch (x) { r = { ok: false }; }
-    btn.disabled = false; btn.textContent = 'Order bhejo ✓';
+    btn.disabled = false; btn.textContent = 'Send my order ✓';
     if (r.ok) {
       $('dName').textContent = clean(nm.value, 40); $('dCode').textContent = code; show('f3');
       try { track('order_sent', { occasion: st.occ, tier: st.tier, value: TIER[st.tier][1], currency: 'INR' }); } catch (x) {}
@@ -97,7 +97,7 @@
   $('copy').addEventListener('click', function () {
     var t = $('xMsg').textContent;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('copy').textContent = 'Copied ✓'; }, function () {
-      var r = document.createRange(); r.selectNodeContents($('xMsg')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = 'Select ho gaya, copy karo';
+      var r = document.createRange(); r.selectNodeContents($('xMsg')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copy').textContent = 'Selected, now copy it';
     });
   });
   paint();

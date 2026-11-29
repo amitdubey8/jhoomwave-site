@@ -4,10 +4,10 @@
 (function () {
   'use strict';
   var OCC = {
-    bday:   { src: '/console/audio/songs/jw_song_adult.mp3', greet: 'Happy Birthday', hi: 'जन्मदिन मुबारक', line: function (n) { return 'Aaj ka din sirf ' + n + ' ka 🎂'; } },
-    anniv:  { src: '/audio/wedding/anniversary25_sunil_anita.mp3', greet: 'Happy Anniversary', hi: 'सालगिरह मुबारक', line: function (n) { return n + ', saath tumhara sabse pyaara 💕'; } },
-    shaadi: { src: '/audio/wedding/entry_v2_aryan_meera.mp3', greet: 'Shaadi Mubarak', hi: 'शुभ विवाह', line: function (n) { return '3… 2… 1… welcome ' + n + '! 💍'; } },
-    bhajan: { src: '/audio/devotional/bhajan_sharma_parivar.mp3?v=3', greet: 'Mangal Bhajan', hi: 'प्रभु की कृपा', line: function (n) { return n + ' parivaar pe kripa bani rahe 🙏'; } }
+    bday:   { src: '/console/audio/songs/jw_song_adult.mp3', greet: 'Happy Birthday', hi: 'जन्मदिन मुबारक', line: function (n) { return 'Today belongs to ' + n + ' 🎂'; } },
+    anniv:  { src: '/audio/wedding/anniversary25_sunil_anita.mp3', greet: 'Happy Anniversary', hi: 'सालगिरह मुबारक', line: function (n) { return n + ', forever my favourite 💕'; } },
+    shaadi: { src: '/audio/wedding/entry_v2_aryan_meera.mp3', greet: 'Shaadi Mubarak', hi: 'शुभ विवाह', line: function (n) { return '3… 2… 1… please welcome ' + n + '! 💍'; } },
+    bhajan: { src: '/audio/devotional/bhajan_sharma_parivar.mp3?v=3', greet: 'Mangal Bhajan', hi: 'प्रभु की कृपा', line: function (n) { return 'Blessings on the ' + n + ' family 🙏'; } }
   };
   var DEFAULT_NAME = 'Riya';
   var SAMPLE_NAMES = ['Riya', 'Papa', 'Maa', 'Aarav', 'Simran', 'Dadi', 'Kabir', 'Meera', 'Nani', 'Rohan', 'Ishita', 'Bhaiya'];
@@ -80,7 +80,7 @@
       s.connect(an); an.connect(ac.destination); bins = new Uint8Array(an.frequencyBinCount);
     } catch (e) { an = null; }
   }
-  function setState(s) { hero.dataset.state = s; goTxt.textContent = s === 'playing' ? '❚❚ Rok do' : (s === 'loading' ? '… Load ho raha hai' : '▶ Free preview sun'); }
+  function setState(s) { hero.dataset.state = s; goTxt.textContent = s === 'playing' ? '❚❚ Pause' : (s === 'loading' ? '… Loading' : '▶ Play free preview'); }
   function startPreview() {
     var n = currentName(); paint(true);
     hook(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
@@ -88,20 +88,20 @@
     if (a.dataset.src !== src) { a.src = src; a.dataset.src = src; } else { try { a.currentTime = 0; } catch (e) {} }
     window.jwSolo && window.jwSolo(a);
     setState('loading'); gift.classList.remove('done');
-    var p = a.play(); if (p && p.catch) p.catch(function () { setState('idle'); $('honest').textContent = 'Play nahi hua — ek baar phir dabao.'; });
+    var p = a.play(); if (p && p.catch) p.catch(function () { setState('idle'); $('honest').textContent = 'It did not play. Tap once more.'; });
     burst(n, 14);
     try { window.track && track('v2_preview_play', { occasion: occ, has_name: !!clean(input.value) }); } catch (e) {}
   }
   function toggle() {
     if (!a.paused) { a.pause(); return; }
-    if (!clean(input.value)) { input.classList.remove('need'); void input.offsetWidth; input.classList.add('need'); input.focus(); $('honest').textContent = 'Pehle naam likho 🙂 phir preview suno.'; return; }
-    $('honest').textContent = 'Sample preview — aapka gaana aapke naam ke saath banega.';
+    if (!clean(input.value)) { input.classList.remove('need'); void input.offsetWidth; input.classList.add('need'); input.focus(); $('honest').textContent = 'Type a name first 🙂 then hear the preview.'; return; }
+    $('honest').textContent = 'This is a style sample. Your song is made with their name in it.';
     startPreview();
   }
   go.addEventListener('click', toggle);
   a.addEventListener('playing', function () { setState('playing'); loop(); });
   a.addEventListener('pause', function () { setState('idle'); });
-  a.addEventListener('ended', function () { setState('idle'); gift.classList.add('done'); $('honest').textContent = 'Pasand aaya? Ab asli gaana banega, ' + currentName() + ' ke naam ke saath.'; });
+  a.addEventListener('ended', function () { setState('idle'); gift.classList.add('done'); $('honest').textContent = 'Love it? Now we make the real one, with ' + currentName() + "'s name."; });
   a.addEventListener('timeupdate', function () { if (a.duration) prog.style.width = (a.currentTime / a.duration * 100).toFixed(2) + '%'; });
   /* the shared site player (jw-player.js) also calls window.jwSolo, so starting a card sample pauses this preview */
 
@@ -189,4 +189,46 @@
   var g = document.getElementById('gift'); if (!g) return;
   var on = function () { var r = g.getBoundingClientRect(); document.body.classList.toggle('v2-past', r.bottom < 0); };
   addEventListener('scroll', on, { passive: true }); on();
+})();
+
+/* animation layer: rotating names in the headline, scroll reveal, word-by-word vision headline */
+(function () {
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 1. headline: "A song with ___'s name." cycles names; locks to the typed name */
+  var rot = document.getElementById('rot'), input = document.getElementById('nm');
+  if (rot) {
+    var NAMES = ['Riya', 'Papa', 'Simran', 'Maa', 'Aarav', 'Dadi', 'Kabir', 'Meera', 'Nani', 'Zoya', 'Arjun', 'Ishita'];
+    var i = 0, cur = rot.firstElementChild;
+    var poss = function (n) { return n + (/s$/i.test(n) ? "'" : "'s"); };
+    var swap = function (word) {
+      if (cur && cur.textContent === word) return;
+      var s = document.createElement('span'); s.textContent = word;
+      if (!still) { s.className = 'in'; if (cur) { var o = cur; o.className = 'out'; setTimeout(function () { o.remove(); }, 520); } }
+      else if (cur) cur.remove();
+      rot.appendChild(s); cur = s;
+    };
+    var typed = function () { return input ? input.value.replace(/[<>{}\[\]\\]/g, '').trim().slice(0, 14) : ''; };
+    swap(poss(NAMES[0]));
+    setInterval(function () { if (document.hidden || typed()) return; i = (i + 1) % NAMES.length; swap(poss(NAMES[i])); }, 2300);
+    if (input) input.addEventListener('input', function () { var n = typed(); if (n) swap(poss(n)); });
+  }
+  /* 2. scroll reveal */
+  if (!('IntersectionObserver' in window) || still) return;
+  var groups = ['.v2-sh', '.v2-occ .oc', '.v2-proof .pf', '.v2-steps li', '.v2-tiers .tr', '.dn .dn-c', '.vs-road li', '.v2-qs details', '.v2-end h2', '.v2-end .v2-cta'];
+  groups.forEach(function (sel) {
+    [].slice.call(document.querySelectorAll(sel)).forEach(function (el, k) { el.setAttribute('data-rv', ''); el.style.setProperty('--d', k % 6); });
+  });
+  document.documentElement.classList.add('rv-on');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  [].slice.call(document.querySelectorAll('[data-rv]')).forEach(function (el) { io.observe(el); });
+  /* 3. vision headline: words light up one by one */
+  var vh = document.querySelector('.vs-h');
+  if (vh) {
+    vh.classList.add('js');
+    [].slice.call(vh.querySelectorAll('span')).forEach(function (w, k) { w.style.setProperty('--w', k); });
+    var vo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { vh.classList.add('in'); vo.disconnect(); } }, { threshold: 0.4 });
+    vo.observe(vh);
+  }
 })();
