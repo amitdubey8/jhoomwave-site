@@ -490,3 +490,22 @@ body[data-theme="neon80s"] .ava{border:3px solid #000}
   .desk2 .mood{font-size:12px}
   .desk2 .more[open]{grid-column:1/-1}
 }
+
+/* Asset Vault */
+.vfilters{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.vfilters select{font-size:14px;padding:9px 10px}
+.vgroup h2{margin:20px 0 8px;font-size:18px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.vcard{background:var(--night-2);border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.vcard.r-own_original{border-left-color:var(--ok)} .vcard.r-client{border-left-color:var(--warn)} .vcard.r-private_only{border-left-color:var(--bad)}
+.vhd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;justify-content:space-between}
+.vt{overflow-wrap:anywhere}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.bad{color:var(--bad)}
+.vact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vst{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.vst select{width:auto;padding:6px 10px;font-size:14px}
+.vst select:disabled{opacity:.55;cursor:not-allowed}
+.vmedia:empty{display:none}
+.vmedia audio,.vmedia video,.vmedia img{width:100%;max-height:420px;border-radius:12px;background:#000}
+.vhelp ul{margin:6px 0;padding-left:18px}
+@media (max-width:760px){.vfilters{grid-template-columns:1fr 1fr}.vfilters input{grid-column:1/-1}.vgrid{grid-template-columns:1fr}.vst{margin-left:0}}

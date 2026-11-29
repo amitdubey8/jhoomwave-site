@@ -131,6 +131,7 @@
     social: { label: '📣 Social', roles: ['owner', 'marketing'], render: pageSocial },
     team: { label: '👥 Team', roles: ['owner'], render: pageTeam },
     audit: { label: '🧾 Audit', roles: ['owner'], render: pageAudit },
+    vault: { label: '🗄️ Vault', roles: ['owner'], render: pageVault },
   };
   const allowed = (r) => ME && ROUTES[r] && ROUTES[r].roles.includes(ME.role);
   function buildNav() {
@@ -885,6 +886,94 @@
     const { data, error } = await sb.from('audit_log').select('*').order('at', { ascending: false }).limit(150); if (error) throw error;
     page.replaceChildren(h('h1', {}, 'Audit log'), h('p', { class: 'mut' }, 'Every change, by whom (staff, the AI, or the website form). Newest first.'),
       table([{ t: 'When', v: (r) => fmtDate(r.at) }, { t: 'Who', v: (r) => r.actor }, { t: 'What', v: (r) => `${r.action} ${r.table_name}` }, { t: 'Row', v: (r) => h('code', {}, (r.row_id || '').slice(0, 12)) }], data, 'Nothing yet.'));
+  }
+
+  // ---------------------------------------------------------------- Asset Vault (owner): every song, set, video and image, rights-labelled
+  // Files are in the private bucket 'vault'; play/download only through short-lived signed links made for the signed-in owner.
+  const RIGHTS = {
+    own_original: ['✅ Public kar sakte hain', 'ok', 'JHOOMWAVE ka apna AI-original. Website/Instagram pe daal sakte hain.'],
+    client: ['🤝 Client ki permission chahiye', 'warn', 'Client ke liye banaya. Client ka OK mile tabhi public.'],
+    private_only: ['🔒 Sirf private — kabhi public nahi', 'bad', 'Isme khareeda hua / doosron ka music hai. Kabhi public nahi ho sakta.'],
+  };
+  const KINDS = { song: '🎵 Song', dj_set: '🎧 DJ set', drop: '📢 Drop', video: '🎬 Video', image: '🖼️ Image', doc: '📄 Doc', other: '📦 Other' };
+  const VST = ['draft', 'approved', 'public'];
+  const mb = (b) => (b == null ? '' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB');
+  const mmss = (s) => (s == null ? '' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'));
+  async function vaultLink(a, download) {
+    const name = download ? (a.title.replace(/[^\w\- ]+/g, '').trim() || 'jhoomwave') + (a.storage_path.match(/\.[a-z0-9]+$/) || [''])[0] : undefined;
+    const { data, error } = await sb.storage.from('vault').createSignedUrl(a.storage_path, download ? 300 : 900, download ? { download: name } : undefined);
+    if (error || !data) { fail(error || new Error('no link')); return null; }
+    return data.signedUrl;
+  }
+  async function pageVault(page) {
+    const { data, error } = await sb.from('assets').select('*').order('collection').order('title').limit(2000); if (error) throw error;
+    const rows = data || [];
+    let f = { q: '', collection: '', kind: '', rights: '', status: '' };
+    try { f = Object.assign(f, JSON.parse(sessionStorage.getItem('jw_vault_f') || '{}')); } catch (e) {}
+    const used = rows.reduce((t, r) => t + Number(r.size_bytes || 0), 0);
+    const cnt = (k, v) => rows.filter((r) => r[k] === v).length;
+    const stat = (v, l) => h('div', { class: 'kchip' }, h('div', {}, h('div', { class: 'v' }, String(v)), h('div', { class: 'l' }, l)));
+    const opts = (k, label, values, names) => {
+      const s = h('select', { 'aria-label': label, 'data-f': k }, h('option', { value: '' }, label + ': sab'), values.map((v) => h('option', { value: v, selected: f[k] === v }, names ? names(v) : v)));
+      s.addEventListener('change', () => { f[k] = s.value; apply(); });
+      return s;
+    };
+    const search = h('input', { type: 'search', placeholder: '🔎 Gaana, set, video dhoondo…', 'aria-label': 'Search the vault', value: f.q, maxlength: 80 });
+    search.addEventListener('input', () => { f.q = search.value; apply(); });
+    const list = h('div', { class: 'vlist' });
+    const count = h('p', { class: 'small mut', role: 'status' });
+    function card(a) {
+      const r = RIGHTS[a.rights] || RIGHTS.private_only;
+      const media = h('div', { class: 'vmedia' });
+      const st = h('select', { 'aria-label': 'Status of ' + a.title, disabled: a.rights === 'private_only' }, VST.map((v) => h('option', { value: v, selected: v === a.status, disabled: v === 'public' && a.rights === 'private_only' }, v)));
+      st.addEventListener('change', async () => {
+        const v = st.value;
+        if (v === 'public' && a.rights === 'client' && !confirm('Client ne public karne ka OK diya hai? Sirf tab hi "public" chuno.')) { st.value = a.status; return; }
+        const { error: e } = await sb.from('assets').update({ status: v }).eq('id', a.id);
+        if (e) { st.value = a.status; return fail(e); }
+        a.status = v; toast('Status: ' + v + ' (website pe abhi kuch publish nahi hota)'); apply();
+      });
+      const play = h('button', { type: 'button', class: 'btn2', onclick: async () => {
+        if (media.firstChild) { media.replaceChildren(); play.textContent = playLabel; return; }
+        const u = await vaultLink(a, false); if (!u) return;
+        const el = a.kind === 'image' || /^image\//.test(a.mime || '') ? h('img', { src: u, alt: a.title, loading: 'lazy' })
+          : /^video\//.test(a.mime || '') ? h('video', { src: u, controls: true, playsinline: true, preload: 'metadata' })
+          : /^audio\//.test(a.mime || '') ? h('audio', { src: u, controls: true, preload: 'metadata' }) : h('p', { class: 'small mut' }, 'Is file ka preview nahi hai, Download karo.');
+        media.replaceChildren(el); play.textContent = '✕ Band karo';
+        if (el.play) { try { if (radio.el && !radio.el.paused) radio.el.pause(); radioUI(); } catch (e) {} el.play().catch(() => {}); }
+      } });
+      const playLabel = a.kind === 'image' || /^image\//.test(a.mime || '') ? '👁️ Dekho' : /^(audio|video)\//.test(a.mime || '') ? '▶ Chalao' : '👁️ Dekho';
+      play.textContent = playLabel;
+      const dl = h('button', { type: 'button', class: 'btn2', onclick: async () => { const u = await vaultLink(a, true); if (u) { const x = h('a', { href: u, rel: 'noopener' }); document.body.append(x); x.click(); x.remove(); } } }, '⬇ Download');
+      return h('article', { class: 'vcard r-' + a.rights },
+        h('div', { class: 'vhd' }, h('b', { class: 'vt' }, a.title), h('span', { class: 'chip ' + r[1], title: r[2] }, r[0])),
+        h('div', { class: 'small mut' }, [KINDS[a.kind] || a.kind, a.collection, mmss(a.duration_s), mb(a.size_bytes)].filter(Boolean).join(' · ')),
+        a.notes ? h('div', { class: 'small' }, a.notes) : null,
+        h('div', { class: 'vact' }, play, dl, h('label', { class: 'vst' }, 'Status ', st)),
+        a.rights === 'private_only' ? h('div', { class: 'small mut' }, '🔒 Private file: status "public" ho hi nahi sakta (database bhi rok deta hai).') : null,
+        media);
+    }
+    function apply() {
+      try { sessionStorage.setItem('jw_vault_f', JSON.stringify(f)); } catch (e) {}
+      const q = f.q.trim().toLowerCase();
+      const shown = rows.filter((r) => (!f.collection || r.collection === f.collection) && (!f.kind || r.kind === f.kind) && (!f.rights || r.rights === f.rights) && (!f.status || r.status === f.status)
+        && (!q || [r.title, r.collection, r.notes, r.storage_path].join(' ').toLowerCase().includes(q)));
+      count.textContent = `${shown.length} of ${rows.length} files`;
+      const groups = {}; shown.forEach((r) => { (groups[r.collection] = groups[r.collection] || []).push(r); });
+      list.replaceChildren(...(shown.length ? Object.entries(groups).map(([c, items]) => h('section', { class: 'vgroup' }, h('h2', {}, c, ' ', h('small', { class: 'mut' }, String(items.length))), h('div', { class: 'vgrid' }, items.map(card))))
+        : [h('p', { class: 'empty' }, rows.length ? 'Is filter mein kuch nahi mila.' : 'Vault abhi khaali hai. AI upload script chalne ke baad yahan sab dikhega.')]));
+    }
+    const cols = [...new Set(rows.map((r) => r.collection))].sort();
+    page.replaceChildren(
+      h('div', { class: 'sech' }, h('h1', {}, '🗄️ Asset Vault'), h('small', {}, 'Sirf founder ke liye · har file private · link 15 min mein expire')),
+      h('div', { class: 'chips2' }, stat(rows.length, 'Files'), stat(mb(used) + ' / 1024 MB', 'Storage used (free plan)'),
+        stat(cnt('rights', 'own_original'), '✅ Public kar sakte hain'), stat(cnt('rights', 'client'), '🤝 Client OK chahiye'), stat(cnt('rights', 'private_only'), '🔒 Sirf private')),
+      h('details', { class: 'more vhelp' }, h('summary', {}, 'Rights labels ka matlab'), h('ul', { class: 'small' }, Object.values(RIGHTS).map((r) => h('li', {}, h('b', {}, r[0]), ' — ', r[2])),
+        h('li', {}, 'Status: draft (kaam chal raha) → approved (founder ne pasand kiya) → public (bahar daalne layak). Website pe abhi yahan se kuch publish nahi hota.'))),
+      h('div', { class: 'vfilters' }, search, opts('collection', 'Collection', cols), opts('kind', 'Type', Object.keys(KINDS), (v) => KINDS[v]),
+        opts('rights', 'Rights', Object.keys(RIGHTS), (v) => RIGHTS[v][0]), opts('status', 'Status', VST)),
+      count, list);
+    apply();
   }
 
   // ---------------------------------------------------------------- start
