@@ -458,3 +458,111 @@ a.dn-c:hover>img{transform:scale(1.04)}
 .v2 .jn-acc svg{display:block}
 .v2 .jn-menu .jn-ic{font-size:0}
 .v2 .jn-menu .jn-ic::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+
+/* ═════════ OPTIMISED ORBIT: labels stay inside their own box at every width ═════════ */
+.vs-orbit{--S:min(84vw,420px);width:var(--S);max-width:100%;padding:0;margin:0 auto;contain:layout paint}
+.vs-r1 i{--r:calc(var(--S) * -.32)!important}
+.vs-r2 i{--r:calc(var(--S) * -.48)!important}
+.vs-ring i{transform:rotate(calc(var(--a) * 1deg)) translateY(var(--r)) rotate(calc(var(--a) * -1deg)) translate(-50%,-50%)}
+@media (min-width:980px){
+  .vs-in{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px}
+  .vs-orbit{--S:min(32vw,440px);padding:40px}
+  .vs-orbit{box-sizing:content-box}
+}
+@media (max-width:979px){.vs-orbit{--S:min(78vw,360px);order:-1;margin-bottom:8px}}
+
+/* ═════════ MOBILE = APP VIEW ═════════
+   Phone layout behaves like a native app: compact header, edge-to-edge swipeable card rows (scroll-snap),
+   app-sized type, a glass tab bar, a short footer, no hover effects, safe-area aware. */
+@media (max-width:760px){
+  html{-webkit-tap-highlight-color:transparent}
+  .v2{--pad:16px}
+  .v2 .wrap{padding-inline:var(--pad)}
+  .v2 .jn{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);background:rgb(7 6 11/.72)!important}
+  .v2 .jn-in{min-height:56px}
+
+  /* hero: one screen, the gift card is the app's main screen */
+  .v2-hero{padding:14px 0 26px}
+  .v2-hero-in{gap:14px}
+  .v2-kicker{font-size:11px!important;margin-bottom:6px!important}
+  .v2-h1 .l1,.v2-h1 .l2{font-size:clamp(40px,12.5vw,54px)!important}
+  .v2-sub{font-size:15px;margin-top:10px;line-height:1.5}
+  .v2-trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:12px;font-size:13px;gap:16px}
+  .v2-trust::-webkit-scrollbar{display:none}
+  .v2-trust li{white-space:nowrap}
+  .v2-gift{margin-inline:calc(-1 * var(--pad) + 6px);padding:12px;border-radius:24px}
+  .v2-stage{min-height:150px;padding:14px 12px}
+  .v2-go,.v2-cta{min-height:54px;border-radius:16px}
+
+  /* sections: app spacing + titles */
+  .v2-sec{padding:34px 0}
+  .v2-sh{margin-bottom:16px}
+  .v2-sh h2{font-size:clamp(28px,8.4vw,36px)!important;letter-spacing:-.04em}
+  .v2-sh p{font-size:15px;margin-top:6px}
+  .v2-eb{font-size:11px!important}
+
+  /* swipe rows: occasions, steps, proof, pricing, the JHOOMWAVE world */
+  .v2-occ,.v2-steps,.v2-proof,.v2-tiers,.dn{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-template-rows:none!important;
+    grid-auto-columns:82%;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);
+    margin-inline:calc(-1 * var(--pad))!important;padding:2px var(--pad) 14px!important;scrollbar-width:none}
+  .v2-occ::-webkit-scrollbar,.v2-steps::-webkit-scrollbar,.v2-proof::-webkit-scrollbar,.v2-tiers::-webkit-scrollbar,.dn::-webkit-scrollbar{display:none}
+  .v2-occ>*,.v2-steps>*,.v2-proof>*,.v2-tiers>*,.dn>*{scroll-snap-align:start}
+  .v2-steps,.v2-tiers{grid-auto-columns:72%}
+  .oc{min-height:400px!important}
+  .dn-c,.dn-kids,.dn-booth,.dn-film{min-height:380px!important;grid-column:auto!important;grid-row:auto!important}
+  .dn-c>img{object-position:50% 30%}
+  .v2-steps li{padding:64px 18px 18px}
+  .v2-steps .n{left:18px;top:18px}
+  /* little "swipe" hint under each row */
+  .v2-occ+*,.v2-proof+*{margin-top:0}
+  .v2-sh::after{content:"Swipe →";display:block;margin-top:8px;font:600 12px var(--body);color:var(--v2-mute);letter-spacing:.04em}
+  #faq .v2-sh::after,#vision .v2-sh::after{content:none}
+
+  /* no hover lifts on touch */
+  .oc:hover,.pf:hover,a.dn-c:hover{transform:none;box-shadow:none}
+  .oc:active,.pf:active,a.dn-c:active,.tr:active{transform:scale(.98);transition:transform .1s}
+
+  /* vision: orbit on top, compact text */
+  .vs-h{font-size:clamp(32px,9.4vw,42px)!important}
+  .vs-p{font-size:15.5px}
+  .vs-road li{padding:10px 12px}
+  .vs-road b{font-size:13px;padding:5px 10px}
+  .vs-ring i{font-size:11px!important;padding:4px 9px 4px 18px!important}
+  .vs-ring i::before{left:7px;width:5px;height:5px;margin-top:-2.5px}
+
+  /* faq + end */
+  .v2-qs summary{padding:16px 44px 16px 16px;font-size:15.5px}
+  .v2-end{padding:40px 0 30px}
+
+  /* footer: short, app-like */
+  .v2 .ft{padding-block:28px calc(96px + env(safe-area-inset-bottom,0px))}
+  .v2 .ft-in{grid-template-columns:1fr!important;gap:10px}
+  .v2 .ft-in>div:not(:first-child):not(:last-child){display:none}
+  .v2 .ft-in>div:last-child{display:flex;flex-wrap:wrap;gap:0 16px}
+  .v2 .ft-in>div:last-child b{width:100%;margin:6px 0 0}
+  .v2 .ft-in>div:last-child a{min-height:40px}
+  .v2 .ft .disc{margin-top:12px;font-size:11.5px}
+
+  /* glass tab bar */
+  .v2 .tb{background:rgb(10 9 14/.78)!important;backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+    border-top:1px solid rgb(255 255 255/.08)!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .v2 .tb a{color:#8E889B}
+  .v2 .tb a[aria-current="page"]{color:#fff}
+  .v2 .tb a.mk span{background:var(--brand)!important;color:#fff}
+}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  .v2-occ,.v2-proof,.dn,.v2-tiers,.v2-steps{scroll-behavior:smooth}
+}
+
+/* ═════════ OCCASION TEMPLATES: scrollable chip row, season badge, second name ═════════ */
+.v2 .v2-chips.many{display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;
+  -webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent);scroll-snap-type:x proximity}
+.v2 .v2-chips.many::-webkit-scrollbar{display:none}
+.v2 .v2-chips.many .v2-chip{flex:none;min-height:42px;padding:0 16px;white-space:nowrap;scroll-snap-align:start}
+.v2-chip.soon{position:relative}
+.v2-chip.soon::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#FF8A00;box-shadow:0 0 0 3px rgb(255 138 0/.25)}
+.v2-up{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 12px;border-radius:999px;border:1px solid rgb(255 138 0/.4);
+  background:rgb(255 138 0/.08);color:#FFC48A;font:600 12.5px var(--body);cursor:pointer}
+.v2-up::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF8A00}
+.v2-n2 .v2-lbl{margin-top:10px}
+.v2-hero-in>*,.v2-gift,.od-in>*,.od-form,.od-step{min-width:0}

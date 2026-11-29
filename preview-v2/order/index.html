@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E0518"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/nav.css"><link rel="stylesheet" href="/css/app.css">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JHOOMWAVE">
 <meta name="robots" content="noindex,nofollow">
 <title>[Preview] Make a song · JHOOMWAVE</title>
 <meta name="description" content="Order a song with the name of someone you love. Free preview on WhatsApp first, pay only if you love it.">
 <script>window.GA_ID="";window.track=function(n,p){try{window.gtag&&gtag('event',n,p||{})}catch(e){}};</script>
-<link rel="stylesheet" href="/preview-v2/v2.css">
-<link rel="stylesheet" href="/preview-v2/order/order.css">
+<link rel="stylesheet" href="/preview-v2/v2.css?v=1b88d862">
+<link rel="stylesheet" href="/preview-v2/order/order.css?v=94d37621">
 </head>
 <body class="v2 v2-order">
 <nav class="jn" aria-label="Main">
@@ -42,23 +42,19 @@
 
       <form id="f1" class="od-step" autocomplete="off" novalidate>
         <h1>Who is the song for?</h1>
-        <label class="od-l" for="nm">Their name <small>(this is what gets sung)</small></label>
-        <input class="v2-input" id="nm" maxlength="40" required placeholder="Like Riya, Papa, or Sunil &amp; Anita">
+        <p class="v2-up" id="up" hidden></p>
         <p class="od-l">Occasion</p>
-        <div class="v2-chips od-chips" role="group" aria-label="Occasion" id="occ">
-          <button type="button" class="v2-chip" data-occ="bday" aria-pressed="true">Birthday</button>
-          <button type="button" class="v2-chip" data-occ="anniv" aria-pressed="false">Anniversary</button>
-          <button type="button" class="v2-chip" data-occ="shaadi" aria-pressed="false">Wedding</button>
-          <button type="button" class="v2-chip" data-occ="bhajan" aria-pressed="false">Devotional</button>
-          <button type="button" class="v2-chip" data-occ="kids" aria-pressed="false">Kids</button>
-          <button type="button" class="v2-chip" data-occ="other" aria-pressed="false">Other</button>
+        <div class="v2-chips od-chips" role="group" aria-label="Occasion" id="occ"></div>
+        <div class="od-2 od-names">
+          <label class="od-l"><span id="l1">Their name</span> <small>(this is what gets sung)</small><input class="v2-input" id="nm" maxlength="40" required placeholder="Like Riya or Papa"></label>
+          <label class="od-l" id="n2wrap" hidden><span id="l2">Second name</span><input class="v2-input" id="nm2" maxlength="40" placeholder=""></label>
         </div>
         <div class="od-2">
-          <label class="od-l">You are their…<select id="rel"><option value="">Choose</option><option>Son / daughter</option><option>Wife</option><option>Husband</option><option>Friend</option><option>Brother / sister</option><option>Mum / dad</option><option>Grandchild</option><option>Team / office</option><option>Other</option></select></label>
+          <label class="od-l">You are their…<select id="rel"><option value="">Choose</option></select></label>
           <label class="od-l">Your name <small>(optional)</small><input id="from" maxlength="40" placeholder="Like Amit"></label>
         </div>
         <label class="od-l" for="story">Two or three things about them <small>(this makes it theirs)</small></label>
-        <div class="od-hints" aria-label="Ideas"><button type="button" data-h="They love: ">+ Loves</button><button type="button" data-h="A memory: ">+ A memory</button><button type="button" data-h="Nickname: ">+ Nickname</button><button type="button" data-h="They always say: ">+ Their line</button></div>
+        <div class="od-hints" aria-label="Ideas" id="hints"></div>
         <textarea id="story" rows="4" maxlength="600" placeholder="Loves chai and cricket · everyone calls him 'boss' · our Goa trip last year"></textarea>
         <div class="od-3">
           <label class="od-l">Language<select id="lang"><option>Hindi</option><option>Hinglish</option><option>Punjabi</option><option>English</option></select></label>
@@ -120,7 +116,8 @@
 </div></footer>
 
 <script src="/js/enquiry.js"></script>
-<script src="/preview-v2/order/order.js"></script>
+<script src="/preview-v2/occasions.js?v=93a79e22"></script>
+<script src="/preview-v2/order/order.js?v=02eada06"></script>
 <nav class="tb" aria-label="Quick"><a href="/preview-v2/"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Home</a><a href="/preview-v2/#occasions"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10.5 3 8 4.5 9.5 8 12 8Zm0 0s1.5-5 4-3.5S14.5 8 12 8Z"/></svg></span>Occasions</a><a href="/preview-v2/order/" class="mk" aria-current="page"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Make</a><a href="/preview-v2/#duniya"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg></span>World</a><a href="/kids/"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg></span>Kids</a></nav>
 <script src="/js/jw-currency.js"></script>
 <script src="/js/nav.js"></script>

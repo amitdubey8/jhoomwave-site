@@ -3,29 +3,28 @@
    Honest by design: it plays an existing JHOOMWAVE sample for the occasion; the real song is made later with the name. */
 (function () {
   'use strict';
-  var OCC = {
-    bday:   { src: '/console/audio/songs/jw_song_adult.mp3', greet: 'Happy Birthday', hi: '', line: function (n) { return 'Today belongs to ' + n; } },
-    anniv:  { src: '/audio/wedding/anniversary25_sunil_anita.mp3', greet: 'Happy Anniversary', hi: '', line: function (n) { return n + ', forever my favourite'; } },
-    shaadi: { src: '/audio/wedding/entry_v2_aryan_meera.mp3', greet: 'The Wedding Entry', hi: '', line: function (n) { return '3… 2… 1… please welcome ' + n; } },
-    bhajan: { src: '/audio/devotional/bhajan_sharma_parivar.mp3?v=3', greet: 'A Family Prayer', hi: '', line: function (n) { return 'Blessings on the ' + n + ' family'; } }
-  };
+  var C = window.JW_OCC, OCC = {};
+  if (C) Object.keys(C.list).forEach(function (k) { var o = C.list[k]; OCC[k] = { src: o.src, greet: o.greet, hi: '', o: o }; });
   var DEFAULT_NAME = 'Riya';
   var SAMPLE_NAMES = ['Riya', 'Papa', 'Maa', 'Aarav', 'Simran', 'Dadi', 'Kabir', 'Meera', 'Nani', 'Rohan', 'Ishita', 'Bhaiya'];
   var $ = function (id) { return document.getElementById(id); };
   var hero = document.querySelector('.v2-hero'), gift = $('gift'), stage = $('stage');
-  var nameEl = $('kname'), lineEl = $('kline'), input = $('nm'), go = $('go'), goTxt = $('goTxt'), cta = $('cta'), prog = $('prog');
-  if (!hero || !input) return;
+  var nameEl = $('kname'), lineEl = $('kline'), input = $('nm'), input2 = $('nm2'), go = $('go'), goTxt = $('goTxt'), cta = $('cta'), prog = $('prog');
+  if (!hero || !input || !C) return;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var occ = 'bday', shownName = '';
 
   var clean = function (s) { return (s || '').replace(/[<>{}\[\]\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); };
-  var currentName = function () { return clean(input.value) || DEFAULT_NAME; };
+  var currentName = function () { return C.display(occ, clean(input.value), clean(input2 && input2.value)); };
 
   /* kinetic name: one span per character (Array.from keeps Devanagari/emoji clusters mostly intact) */
   function fitName(n) {
     var w = stage.clientWidth - 28, len = Math.max(3, Array.from(n).length);
     var max = innerWidth >= 980 ? 84 : 56;
-    nameEl.style.setProperty('--fs', Math.max(26, Math.min(max, w / (len * 0.64))).toFixed(1) + 'px');
+    var fs = Math.max(22, Math.min(max, w / (len * 0.6)));
+    nameEl.style.setProperty('--fs', fs.toFixed(1) + 'px');
+    /* measure for real: shrink until the whole name fits the card (couples' names are long) */
+    for (var k = 0; k < 12 && nameEl.scrollWidth > w && fs > 22; k++) { fs *= 0.92; nameEl.style.setProperty('--fs', fs.toFixed(1) + 'px'); }
   }
   function renderName(n, force) {
     if (n === shownName && !force) return;
@@ -37,18 +36,36 @@
     fitName(n);
   }
   function paint(force) {
-    var n = currentName(), o = OCC[occ];
+    var n = currentName(), o = OCC[occ], T = o.o;
     renderName(n, force);
-    $('greet').textContent = o.greet; $('greetHi').textContent = o.hi; lineEl.textContent = o.line(n);
+    $('greet').textContent = o.greet; lineEl.textContent = T.line(clean(input.value) || T.def1, clean(input2 && input2.value) || (T.joint ? T.def2 : ''));
     var usd = window.jwCurrency && window.jwCurrency.cur === 'usd';
-    if (!usd) cta.href = '/preview-v2/order/?naam=' + encodeURIComponent(clean(input.value)) + '&occ=' + occ;
+    if (!usd) cta.href = '/preview-v2/order/?naam=' + encodeURIComponent(clean(input.value)) + (input2 && clean(input2.value) ? '&naam2=' + encodeURIComponent(clean(input2.value)) : '') + '&occ=' + occ;
   }
 
   /* chips */
-  var chips = [].slice.call(document.querySelectorAll('.v2-chip'));
+  /* chips come from the shared occasion templates, season first */
+  var box = $('chips'), up = C.upcoming();
+  box.innerHTML = '';
+  C.order().forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'v2-chip'; b.dataset.occ = k;
+    b.textContent = C.list[k].label; b.setAttribute('aria-pressed', 'false');
+    if (up && up.key === k) { b.classList.add('soon'); b.title = up.badge; }
+    box.appendChild(b);
+  });
+  box.classList.add('many');
+  if (up && $('up')) { $('up').textContent = up.badge; $('up').hidden = false; $('up').onclick = function () { pick(up.key); }; }
+  var chips = [].slice.call(box.querySelectorAll('.v2-chip'));
   function pick(k) {
     if (!OCC[k]) return; occ = k;
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.occ === k ? 'true' : 'false'); });
+    var T = OCC[k].o;
+    $('l1').textContent = T.names === 2 ? T.n1 : 'Who is the song for?';
+    input.placeholder = T.ph1;
+    if (input2) {
+      $('n2wrap').hidden = T.names !== 2;
+      $('l2').textContent = T.n2 + (T.opt2 ? ' (optional)' : ''); input2.placeholder = T.ph2 || '';
+    }
     paint(true);
     if (!a.paused) startPreview();
   }
@@ -56,6 +73,7 @@
   var typing = 0;
   input.addEventListener('input', function () { input.classList.remove('need'); clearTimeout(typing); typing = setTimeout(function () { paint(); }, 120); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); toggle(); } });
+  if (input2) { input2.addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(function () { paint(); }, 120); }); input2.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); toggle(); } }); }
 
   /* "Banao →" links in the occasion cards pre-select the chip and bring the visitor to the name box */
   [].slice.call(document.querySelectorAll('.oc-go[data-occ]')).forEach(function (l) {
@@ -180,7 +198,7 @@
     }
   }
 
-  paint(true);
+  pick('bday');
   window.__jwV2 = { audio: a, pick: pick, level: function () { return lvl; }, bins: function () { if (!an || a.paused) return null; an.getByteFrequencyData(bins); return bins; } };
 })();
 
