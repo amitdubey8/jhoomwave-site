@@ -96,7 +96,7 @@ footer{padding-block:30px;color:var(--mute);font-size:13px;border-top:1px solid 
 <div class="chips"><a href="#songs">🎂 Birthday songs</a><a href="#kids">🐘 Kids &amp; characters</a><a href="#corporate">🏢 Corporate &amp; anthems</a><a href="#announce">✈️ Fun announcements</a><a href="#entries">💥 Entry beats</a></div></div></header>
 <section id="builder"><div class="wrap"><h2>✨ Build your song</h2><p class="sub">Pick the occasion and a sound you liked, add the name and a few details. We draft the lyrics with the name in them; send it to us and we make it.</p>
 <form class="bf" id="bf" autocomplete="off">
- <label>Occasion<select id="b-ev"><option>Birthday</option><option>Kids birthday</option><option>1st birthday</option><option>Wedding / couple song</option><option>Sangeet</option><option>Anniversary</option><option>Corporate anthem</option><option>Award night</option><option>Farewell / retirement</option><option>Festival (Diwali, Holi, Lohri…)</option><option>Fun announcement</option></select></label>
+ <label>Occasion<select id="b-ev"><option>Birthday</option><option>Kids birthday</option><option>1st birthday</option><option>Wedding / couple song</option><option>Sangeet</option><option>Anniversary</option><option>Bhajan / pooja</option><option>Corporate anthem</option><option>Award night</option><option>Farewell / retirement</option><option>Festival (Diwali, Holi, Lohri…)</option><option>Fun announcement</option></select></label>
  <label>Sound / theme<select id="b-th"></select></label>
  <label>Name(s)<input id="b-name" maxlength="60" placeholder="e.g. Aarav · Rahul &amp; Priya · Team Nova"></label>
  <label>Language<select id="b-lang"><option>Hinglish</option><option>Hindi</option><option>Punjabi</option><option>English</option><option>Other (tell us)</option></select></label>
@@ -129,6 +129,8 @@ a.addEventListener('pause',()=>{if(cur)cur.querySelector('.pb').textContent='▶
 const $=id=>document.getElementById(id), th=$('b-th'); TH.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=x.label;th.append(o)});
 const ev=$('b-ev'); const pickFor={'Kids birthday':'kids','1st birthday':'kids1','Corporate anthem':'anthem','Award night':'anthem'};
 ev.addEventListener('change',()=>{const id=pickFor[ev.value]; if(id){const i=TH.findIndex(x=>x.id===id); if(i>=0) th.value=i}});
+/* prefill from the homepage name box: /studio/?naam=Riya&occ=bday#builder */
+try{const q=new URLSearchParams(location.search),OCC={bday:'Birthday',anniv:'Anniversary',shaadi:'Wedding / couple song',bhajan:'Bhajan / pooja'};const nm=(q.get('naam')||'').replace(/[<>{}\[\]\\]/g,'').trim().slice(0,60); if(nm) $('b-name').value=nm;const oc=OCC[q.get('occ')]; if(oc){ev.value=oc; ev.dispatchEvent(new Event('change'))} if(nm||oc){try{window.gtag&&gtag('event','studio_prefill',{occasion:q.get('occ')||'',has_name:!!nm})}catch(e){}}}catch(e){}
 const a=new Audio(); $('b-listen').addEventListener('click',()=>{const x=TH[+th.value]; if(!a.paused&&a.dataset.s===x.src){a.pause();$('b-listen').textContent='▶ Hear this theme';return} a.src=x.src;a.dataset.s=x.src;a.play().catch(()=>{});$('b-listen').textContent='❚❚ Stop'});
 const GEN=/\b(superstar|yaara|founder|developer|doctor sahab|teacher|trader|HR superstar|aapko|saade nikke sardar|chhote star)\b/gi;
 let order='';
