@@ -24,7 +24,8 @@
     var fs = Math.max(22, Math.min(max, w / (len * 0.6)));
     nameEl.style.setProperty('--fs', fs.toFixed(1) + 'px');
     /* measure for real: shrink until the whole name fits the card (couples' names are long) */
-    for (var k = 0; k < 12 && nameEl.scrollWidth > w && fs > 22; k++) { fs *= 0.92; nameEl.style.setProperty('--fs', fs.toFixed(1) + 'px'); }
+    var textW = function () { var r = document.createRange(); r.selectNodeContents(nameEl); return r.getBoundingClientRect().width; };
+    for (var k = 0; w > 40 && k < 12 && textW() > w && fs > 22; k++) { fs *= 0.92; nameEl.style.setProperty('--fs', fs.toFixed(1) + 'px'); }
   }
   function renderName(n, force) {
     if (n === shownName && !force) return;
@@ -199,6 +200,9 @@
   }
 
   pick('bday');
+  /* re-fit once fonts and layout are ready */
+  try { document.fonts && document.fonts.ready.then(function () { fitName(shownName); }); } catch (e) {}
+  addEventListener('load', function () { fitName(shownName); });
   window.__jwV2 = { audio: a, pick: pick, level: function () { return lvl; }, bins: function () { if (!an || a.paused) return null; an.getByteFrequencyData(bins); return bins; } };
 })();
 
@@ -284,4 +288,31 @@
   document.addEventListener('visibilitychange', go);
   var api = window.__jwV2; if (api && api.audio) api.audio.addEventListener('playing', go);
   go();
+})();
+
+/* "We are new" bar (prelaunch offer, ends 31 Dec) + API waitlist + code tabs */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var bar = $('bar'), END = new Date('2026-12-31T23:59:59+05:30').getTime(), ls = {};
+  try { ls = window.localStorage; } catch (e) {}
+  var seen = false; try { seen = ls.getItem('jw_bar_x') === '1'; } catch (e) {}
+  if (bar && Date.now() < END && !seen) { bar.hidden = false; $('barX').onclick = function () { bar.hidden = true; try { ls.setItem('jw_bar_x', '1'); } catch (e) {} }; }
+  var tabs = [].slice.call(document.querySelectorAll('.api-tabs [data-t]'));
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      [].slice.call(document.querySelectorAll('.api-pre')).forEach(function (p) { p.hidden = p.dataset.p !== b.dataset.t; });
+    });
+  });
+  var f = $('apiForm'); if (!f) return;
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault(); var mail = $('apiMail').value.trim(), note = $('apiNote');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { note.textContent = 'Please enter a valid email.'; return; }
+    note.textContent = 'Adding you…';
+    var r = { ok: false };
+    try { r = await window.jwSendEnquiry({ kind: 'business', name: 'API waitlist', contact: mail, business: 'API waitlist', consent: true, trap: $('apiWeb').value,
+      message: 'API / connector waitlist. Use case: ' + ($('apiUse').value.trim() || '-') }); } catch (x) {}
+    note.textContent = r.ok ? "You're on the list. We will email you when early access opens." : 'Could not add you right now. Please try again.';
+    if (r.ok) { f.querySelector('button').disabled = true; try { track('api_waitlist'); } catch (x) {} }
+  });
 })();
