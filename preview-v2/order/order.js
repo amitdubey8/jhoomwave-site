@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var OCC = { bday: '🎂 Happy Birthday', anniv: '💕 Happy Anniversary', shaadi: '💍 Shaadi Mubarak', bhajan: '🙏 A family bhajan', kids: '🧸 For a little one', other: '✨ A special day' };
-  var OCC_TXT = { bday: 'Birthday', anniv: 'Anniversary', shaadi: 'Shaadi', bhajan: 'Bhajan', kids: 'Kids song', other: 'Other' };
+  var OCC = { bday: 'Happy Birthday', anniv: 'Happy Anniversary', shaadi: 'The Wedding', bhajan: 'A Family Prayer', kids: 'For a little one', other: 'A special day' };
+  var OCC_TXT = { bday: 'Birthday', anniv: 'Anniversary', shaadi: 'Wedding', bhajan: 'Devotional', kids: 'Kids song', other: 'Other' };
   var TIER = { naam: ['Name song', 99], kahani: ['Story song', 249], premium: ['Premium', 499] };
   var clean = function (s, n) { return (s || '').replace(/[<>{}\[\]\\]/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, n || 60); };
   var q = new URLSearchParams(location.search);
@@ -55,7 +55,7 @@
   }
   $('f1').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (clean(nm.value, 40).length < 2) { $('e1').textContent = 'Type their name first 🙂'; nm.focus(); return; }
+    if (clean(nm.value, 40).length < 2) { $('e1').textContent = 'Type their name first.'; nm.focus(); return; }
     $('e1').textContent = ''; show('f2');
     try { track('order_step2', { occasion: st.occ, tier: st.tier }); } catch (x) {}
   });
@@ -64,7 +64,7 @@
   var code = 'JW-' + Date.now().toString(36).slice(-5).toUpperCase();
   function message() {
     var w = $('when').value;
-    return ['🎵 Song order ' + code + ' (website preview-v2)',
+    return ['Song order ' + code + ' (website preview-v2)',
       'For: ' + clean(nm.value, 40),
       'Occasion: ' + OCC_TXT[st.occ],
       'From: ' + (clean($('from').value, 40) || '-') + ($('rel').value ? ' (' + $('rel').value + ')' : ''),

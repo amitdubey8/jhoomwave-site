@@ -62,3 +62,15 @@
 .od-big{font-size:56px;margin:0}
 .od-next3{margin:10px 0 0;padding-left:1.2em;display:grid;gap:8px;color:#EADFF7;font-size:16px;line-height:1.45}
 .od-pre{white-space:pre-wrap;padding:14px;border-radius:14px;background:rgb(255 255 255/.05);border:1px solid var(--v2-line);font:500 13.5px/1.5 "JetBrains Mono",monospace;color:#EADFF7}
+/* premium theme alignment */
+.od-occ{color:var(--v2-mute);letter-spacing:.2em;font-weight:600}
+.od-name{font-weight:700;letter-spacing:-.05em;filter:none}
+.od-from{font:500 17px/1.4 var(--body);color:#D9D4E2}
+.od-steps li.on{background:#fff;color:#0B0A10;border-color:#fff}
+.od-step h1{font-weight:700;letter-spacing:-.045em}
+.od-hints button{border:1px solid rgb(255 255 255/.18);color:#D9D4E2;font-weight:500}
+.od-hints button:hover{background:rgb(255 255 255/.06)}
+.od-tiers button>span{font:700 24px var(--body)}
+.od-tiers button[aria-checked=true]{border-color:#fff;background:rgb(255 255 255/.07);box-shadow:none}
+.od-ok input{accent-color:#FF2E88}
+.od-card{background:linear-gradient(180deg,rgb(22 19 30/.85),rgb(12 10 18/.92)) padding-box,linear-gradient(160deg,rgb(255 255 255/.18),rgb(255 255 255/.04) 50%,rgb(255 46 136/.25)) border-box}

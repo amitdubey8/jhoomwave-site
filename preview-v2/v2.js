@@ -4,10 +4,10 @@
 (function () {
   'use strict';
   var OCC = {
-    bday:   { src: '/console/audio/songs/jw_song_adult.mp3', greet: 'Happy Birthday', hi: 'जन्मदिन मुबारक', line: function (n) { return 'Today belongs to ' + n + ' 🎂'; } },
-    anniv:  { src: '/audio/wedding/anniversary25_sunil_anita.mp3', greet: 'Happy Anniversary', hi: 'सालगिरह मुबारक', line: function (n) { return n + ', forever my favourite 💕'; } },
-    shaadi: { src: '/audio/wedding/entry_v2_aryan_meera.mp3', greet: 'Shaadi Mubarak', hi: 'शुभ विवाह', line: function (n) { return '3… 2… 1… please welcome ' + n + '! 💍'; } },
-    bhajan: { src: '/audio/devotional/bhajan_sharma_parivar.mp3?v=3', greet: 'Mangal Bhajan', hi: 'प्रभु की कृपा', line: function (n) { return 'Blessings on the ' + n + ' family 🙏'; } }
+    bday:   { src: '/console/audio/songs/jw_song_adult.mp3', greet: 'Happy Birthday', hi: '', line: function (n) { return 'Today belongs to ' + n; } },
+    anniv:  { src: '/audio/wedding/anniversary25_sunil_anita.mp3', greet: 'Happy Anniversary', hi: '', line: function (n) { return n + ', forever my favourite'; } },
+    shaadi: { src: '/audio/wedding/entry_v2_aryan_meera.mp3', greet: 'The Wedding Entry', hi: '', line: function (n) { return '3… 2… 1… please welcome ' + n; } },
+    bhajan: { src: '/audio/devotional/bhajan_sharma_parivar.mp3?v=3', greet: 'A Family Prayer', hi: '', line: function (n) { return 'Blessings on the ' + n + ' family'; } }
   };
   var DEFAULT_NAME = 'Riya';
   var SAMPLE_NAMES = ['Riya', 'Papa', 'Maa', 'Aarav', 'Simran', 'Dadi', 'Kabir', 'Meera', 'Nani', 'Rohan', 'Ishita', 'Bhaiya'];
@@ -181,7 +181,7 @@
   }
 
   paint(true);
-  window.__jwV2 = { audio: a, pick: pick };
+  window.__jwV2 = { audio: a, pick: pick, level: function () { return lvl; }, bins: function () { if (!an || a.paused) return null; an.getByteFrequencyData(bins); return bins; } };
 })();
 
 /* phones: keep the Jhoomi bubble out of the first screen; show it once the visitor has scrolled past the name box */
@@ -231,4 +231,39 @@
     var vo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { vh.classList.add('in'); vo.disconnect(); } }, { threshold: 0.4 });
     vo.observe(vh);
   }
+})();
+
+/* hero wave: the JHOOMWAVE bars (same as the brand logo), swaying slowly; they dance to the preview while it plays */
+(function () {
+  var c = document.getElementById('wave'); if (!c || !c.getContext) return;
+  var x = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var w = 0, h = 0, vis = true, raf = 0, lv = 0;
+  function size() { var d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); }
+  function draw(t) {
+    raf = 0; x.clearRect(0, 0, w, h);
+    var api = window.__jwV2, dat = api && api.bins ? api.bins() : null, live = !!dat, e = 0, i;
+    if (live) { for (i = 2; i < 40; i++) e += dat[i]; e /= 38 * 255; }
+    lv += ((live ? e : 0) - lv) * 0.2;
+    var g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#7B2FF7'); g.addColorStop(0.55, '#FF2E88'); g.addColorStop(1, '#FF8A00');
+    var bw = Math.max(4, w / 140), gap = bw * 0.95, n = Math.ceil(w / (bw + gap)), mid = h * 0.55;
+    x.fillStyle = g; x.shadowColor = '#FF2E88'; x.shadowBlur = 6 + lv * 30;
+    for (i = 0; i < n; i++) {
+      var p = i / n;
+      var a = 0.5 + 0.5 * Math.sin(p * 9 + t * 0.0011) * Math.sin(p * 3.1 - t * 0.0006) + 0.12 * Math.sin(p * 31 + t * 0.0028);
+      if (live) { var k = Math.min(dat.length - 1, 2 + Math.floor(Math.abs(p - 0.5) * 2 * 60)); a = a * 0.3 + (dat[k] / 255) * 1.05 + lv * 0.35; }
+      a = Math.max(0.05, Math.min(1, a));
+      var bh = Math.max(bw, a * h * 0.86), bx = i * (bw + gap), by = mid - bh / 2;
+      x.globalAlpha = 0.35 + 0.65 * a; x.beginPath();
+      if (x.roundRect) x.roundRect(bx, by, bw, bh, bw / 2); else x.rect(bx, by, bw, bh);
+      x.fill();
+    }
+    x.globalAlpha = 1; x.shadowBlur = 0;
+    if (vis && !document.hidden && (!still || live)) raf = requestAnimationFrame(draw);
+  }
+  function go() { if (!raf && vis) raf = requestAnimationFrame(draw); }
+  size(); addEventListener('resize', function () { size(); go(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; go(); }).observe(c);
+  document.addEventListener('visibilitychange', go);
+  var api = window.__jwV2; if (api && api.audio) api.audio.addEventListener('playing', go);
+  go();
 })();
