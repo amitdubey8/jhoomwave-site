@@ -213,3 +213,65 @@
   .v2-h1 .l1{font-size:clamp(64px,5.9vw,86px)}
   .v2-h1 .l2{font-size:clamp(44px,4.3vw,62px)}
 }
+
+/* ───────── PROOF: the name IS the cover ───────── */
+.pf-name{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative;isolation:isolate;
+  background:radial-gradient(90% 70% at 30% 20%,#3B1466,transparent 70%),radial-gradient(80% 80% at 90% 100%,rgb(255 154 31/.35),transparent 70%),#1A0A2E}
+.pf-name::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 10px,rgb(255 255 255/.035) 10px 12px)}
+.pf-name span{padding:0 10px;text-align:center;font:900 clamp(34px,5vw,52px)/.95 var(--display);letter-spacing:-.04em;
+  background:var(--name-g);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgb(255 46 136/.35))}
+.pf-name i{font:italic 700 .6em var(--serif);color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.pf-rose{background:radial-gradient(90% 70% at 70% 20%,#5A1440,transparent 70%),radial-gradient(80% 80% at 10% 100%,rgb(255 46 136/.3),transparent 70%),#1A0A2E}
+.pf-moon{background:radial-gradient(60% 50% at 75% 22%,rgb(255 236 200/.28),transparent 60%),radial-gradient(90% 80% at 20% 100%,#1C2A6B,transparent 70%),#0E0A2A}
+.pf-duo span{font-size:clamp(28px,3.6vw,40px)}
+.pf.on{border-color:rgb(255 196 77/.6);box-shadow:0 0 0 1px rgb(255 196 77/.25),0 18px 40px rgb(255 46 136/.15)}
+
+/* ───────── DUNIYA: the JHOOMWAVE house of brands ───────── */
+.dn{display:grid;gap:14px}
+.dn-c{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:260px;padding:20px;border-radius:24px;
+  color:var(--v2-ink);text-decoration:none;background:#160A28;border:1px solid var(--v2-line);transition:transform .25s ease,border-color .25s ease}
+a.dn-c:hover{transform:translateY(-3px);border-color:rgb(255 196 77/.45)}
+.dn-c>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s ease}
+a.dn-c:hover>img{transform:scale(1.04)}
+.dn-c::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(11 4 20/0) 20%,rgb(11 4 20/.55) 55%,rgb(11 4 20/.94))}
+.dn-in{display:flex;flex-direction:column;gap:6px;max-width:34em}
+.dn-in b{font:900 clamp(24px,3.2vw,34px)/1.05 var(--display);letter-spacing:-.03em}
+.dn-in>span{color:#E6DAF5;font-size:15.5px;line-height:1.45}
+.dn-in em{font-style:normal;font-weight:700;color:var(--gold);margin-top:4px}
+.dn-ic{font-size:30px}
+.dn-st{position:absolute;top:14px;left:14px;padding:5px 11px;border-radius:999px;font:700 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;
+  color:#0B0414;background:#7CF2B0}
+.dn-beta{background:#9EC5FF}.dn-soon{background:var(--gold)}
+.dn-logo{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.dn-kids{min-height:360px}
+.dn-kids::after{background:linear-gradient(180deg,rgb(40 14 80/0) 30%,rgb(28 10 52/.7) 60%,rgb(14 5 28/.96))}
+.dn-brand{background:radial-gradient(80% 90% at 100% 0%,rgb(123 47 247/.55),transparent 65%),radial-gradient(70% 70% at 0% 100%,rgb(255 154 31/.28),transparent 70%),#160A28}
+.dn-brand::after,.dn-music::after{display:none}
+.dn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:6px}
+.dn-row a{color:var(--gold);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.dn-music{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:16px;background:radial-gradient(90% 80% at 0% 0%,rgb(255 46 136/.3),transparent 70%),#160A28}
+.dn-covers{display:flex;align-items:flex-start;padding-top:30px}
+.dn-covers img{width:34%;height:auto;aspect-ratio:1;flex:none;object-fit:cover;border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.5);border:2px solid #160A28}
+.dn-covers img+img{margin-left:-8%}
+.dn-covers img:nth-child(1){transform:rotate(-6deg)}.dn-covers img:nth-child(3){transform:rotate(6deg)}
+.dn-film>img{filter:saturate(.9) contrast(1.05)}
+.dn-film::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgb(0 0 0/.5) 0 14px,transparent 14px 22px) top/100% 12px no-repeat,
+             repeating-linear-gradient(90deg,rgb(0 0 0/.5) 0 14px,transparent 14px 22px) bottom/100% 12px no-repeat}
+@media (min-width:760px){
+  .dn{grid-template-columns:repeat(6,1fr)}
+  .dn{grid-auto-rows:minmax(250px,auto)}
+  .dn-kids{grid-column:span 4;grid-row:span 2;min-height:0}
+  .dn-brand,.dn-music{grid-column:span 2}
+  .dn-booth,.dn-film{grid-column:span 3;min-height:300px}
+}
+@media (prefers-reduced-motion:reduce){.dn-c,.dn-c>img{transition:none}}
+
+/* ───────── calmer first screen on phones ───────── */
+@media (max-width:760px){
+  .v2 .jw-cc{padding:10px 12px;font-size:12.5px;line-height:1.35}
+  .v2 .jw-cc p{margin:0 0 8px}
+  .v2 .jw-cc button{min-height:40px}
+  .v2:not(.v2-past) .jh{opacity:0;pointer-events:none;transform:translateY(12px)}
+  .v2 .jh{transition:opacity .3s ease,transform .3s ease}
+}

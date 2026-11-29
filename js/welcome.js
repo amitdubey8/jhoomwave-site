@@ -41,7 +41,7 @@
   const pitch = { weddings: 'a wedding entry song with your names', kids: 'a lori or birthday song with your child\'s name', business: 'your brand jingle' }[ls.get('jw_interest')] || 'a song with your name in it';
   const quietJhoomi = () => { try { sessionStorage.setItem('jw_bub', '1'); } catch (e) {} document.querySelectorAll('.jh-bub').forEach((b) => { b.hidden = true; }); };
   function offer() {
-    if (ls.get('jw_offer_seen') || !offerOn || /^\/account/.test(location.pathname)) return tourIfHome();
+    if (ls.get('jw_offer_seen') || !offerOn || /^\/account/.test(location.pathname) || document.body.classList.contains('v2')) return tourIfHome(); // v2 pages: the name box IS the offer, no popup over it
     ls.set('jw_offer_seen', '1'); quietJhoomi();
     const abroad = region !== 'India' && region !== 'Other';
     const m = el('div', 'jw-pop', `<div class="jw-pop-card" role="dialog" aria-modal="true" aria-labelledby="jw-pop-h">

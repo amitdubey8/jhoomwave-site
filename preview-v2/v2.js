@@ -41,7 +41,7 @@
     renderName(n, force);
     $('greet').textContent = o.greet; $('greetHi').textContent = o.hi; lineEl.textContent = o.line(n);
     var usd = window.jwCurrency && window.jwCurrency.cur === 'usd';
-    if (!usd) cta.href = '/studio/?naam=' + encodeURIComponent(clean(input.value)) + '&occ=' + occ + '#builder';
+    if (!usd) cta.href = '/preview-v2/order/?naam=' + encodeURIComponent(clean(input.value)) + '&occ=' + occ;
   }
 
   /* chips */
@@ -140,7 +140,7 @@
   function spawn(text, burstMode) {
     var small = W < 700;
     parts.push({
-      t: text, x: burstMode ? W * (small ? 0.5 : 0.72) + (Math.random() - 0.5) * W * 0.4 : Math.random() * W,
+      t: text, x: burstMode ? W * (small ? 0.5 : 0.72) + (Math.random() - 0.5) * W * (small ? 0.4 : 0.22) : (small ? Math.random() * W : W * (0.5 + Math.random() * 0.5)),
       y: burstMode ? H * (small ? 0.62 : 0.5) : H + 20 + Math.random() * H * 0.3,
       vx: (Math.random() - 0.5) * (burstMode ? 1.6 : 0.25), vy: -(burstMode ? 1.2 + Math.random() * 1.6 : 0.25 + Math.random() * 0.45),
       r: (Math.random() - 0.5) * 0.5, vr: (Math.random() - 0.5) * 0.006,
@@ -182,4 +182,11 @@
 
   paint(true);
   window.__jwV2 = { audio: a, pick: pick };
+})();
+
+/* phones: keep the Jhoomi bubble out of the first screen; show it once the visitor has scrolled past the name box */
+(function () {
+  var g = document.getElementById('gift'); if (!g) return;
+  var on = function () { var r = g.getBoundingClientRect(); document.body.classList.toggle('v2-past', r.bottom < 0); };
+  addEventListener('scroll', on, { passive: true }); on();
 })();
