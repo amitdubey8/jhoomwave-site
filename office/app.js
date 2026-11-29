@@ -52,7 +52,7 @@
     await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }); // same answer either way: don't reveal who is on the team
     $('b-send').disabled = false;
     $('f-email').hidden = true; $('f-code').hidden = false; $('in-code').focus();
-    $('login-msg').textContent = 'If this email is on the team, an email is on its way: tap its sign-in link, or type the code if it has one. Check spam too.';
+    $('login-msg').textContent = 'If this email is on the team, a sign-in email is on its way. Tap the link in it, or enter the 6-digit code below. Not in your inbox? Check spam.';
   });
   $('b-back').addEventListener('click', () => { $('f-code').hidden = true; $('f-email').hidden = false; $('login-msg').textContent = ''; });
   $('f-code').addEventListener('submit', async (e) => {

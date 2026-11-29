@@ -25,14 +25,14 @@
     <div class="gcard">
       <div class="brand"><img class="logo" src="logo.svg" alt="" width="28" height="26"><b>JHOOMWAVE</b><small>Office</small></div>
       <h1>Sign in</h1>
-      <p class="mut">Team only. Enter your work email and we send a 6-digit code.</p>
+      <p class="mut">Team only. Enter your work email and we will send you a sign-in email.</p>
       <form id="f-email" novalidate>
         <label for="in-email">Work email</label>
         <input id="in-email" type="email" autocomplete="email" inputmode="email" required>
-        <button class="btn" type="submit" id="b-send">Send code</button>
+        <button class="btn" type="submit" id="b-send">Send sign-in email</button>
       </form>
       <form id="f-code" hidden novalidate>
-        <label for="in-code">Tapped the link in the email? You are in. Or type the code from the email</label>
+        <label for="in-code">Enter the 6-digit code from the email</label>
         <input id="in-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
         <button class="btn" type="submit">Verify</button>
         <button class="lnk" type="button" id="b-back">Use another email</button>
