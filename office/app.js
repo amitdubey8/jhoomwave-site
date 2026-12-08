@@ -244,13 +244,13 @@
   const DESKS = [['Mumbai · HQ', 'Asia/Kolkata', 'All'], ['New York', 'America/New_York', 'Neil'], ['Dubai', 'Asia/Dubai', 'Sara'], ['London', 'Europe/London', 'Jas']];
   // studio radio: only JHOOMWAVE's own original songs; the playlist follows the office theme
   const T = (f, n) => ({ src: f, name: n });
-  const BASE = [T('../console/audio/jw_ai_sufi_house.mp3', 'Sufi Sunset'), T('../audio/music/chaand_se_zyada_preview.mp3', 'Chaand Se Zyada'), T('../console/audio/jhoom_04_mehndi_groove.mp3', 'Mehndi Groove'),
-    T('media/studio.mp3', 'Jhoom Jhoom JHOOMWAVE'), T('../console/audio/jw_ai_garba_glow.mp3', 'Garba Glow'), T('../console/audio/jw_ai_afro_desi.mp3', 'Afro Desi'), T('../console/audio/jw_ai_bollywood_bounce.mp3', 'Bollywood Bounce')];
+  const BASE = [T('../audio/music/chaand_se_zyada_preview.mp3', 'Chaand Se Zyada'), T('media/studio.mp3', 'Jhoom Jhoom JHOOMWAVE'), T('../audio/music/grateful_for_you_preview.mp3', 'Grateful For You'),
+    T('../audio/music/merry_christmas_yaara_preview.mp3', 'Merry Merry Christmas Yaara'), T('../audio/music/mann_mein_shyam_preview.mp3', 'Mann Mein Shyam')];
+  // JHOOMWAVE instrumental beats (console/audio/jhoom_*, jw_ai_*, jw_pb_*) were retired on 8 Dec 2026 (founder decision) — vocal songs only
   const THEME_SONGS = {
     thanksgiving: [T('../audio/music/grateful_for_you_preview.mp3', 'Grateful For You')], christmas: [T('../audio/music/merry_christmas_yaara_preview.mp3', 'Merry Merry Christmas Yaara')],
-    newyear: [T('media/studio.mp3', 'Jhoom Jhoom JHOOMWAVE'), T('../console/audio/jw_ai_bhangra_thunder.mp3', 'Bhangra Thunder')], diwali: [T('../audio/music/mann_mein_shyam_preview.mp3', 'Mann Mein Shyam'), T('../console/audio/jhoom_05_shaadi_anthem.mp3', 'Shaadi Anthem')],
-    traditional: [T('../console/audio/jhoom_05_shaadi_anthem.mp3', 'Shaadi Anthem'), T('../console/audio/jhoom_03_sangeet_nights.mp3', 'Sangeet Nights')], holi: [T('../console/audio/jw_ai_bollywood_bounce.mp3', 'Bollywood Bounce')],
-    neon80s: [T('../console/audio/jw_ai_desi_trap_royale.mp3', 'Desi Trap Royale')], halloween: [T('../console/audio/jw_ai_desi_trap_royale.mp3', 'Desi Trap Royale')],
+    newyear: [T('media/studio.mp3', 'Jhoom Jhoom JHOOMWAVE')], diwali: [T('../audio/music/mann_mein_shyam_preview.mp3', 'Mann Mein Shyam')],
+    traditional: [T('../audio/music/mann_mein_shyam_preview.mp3', 'Mann Mein Shyam'), T('../audio/music/chaand_se_zyada_preview.mp3', 'Chaand Se Zyada')], holi: [T('media/studio.mp3', 'Jhoom Jhoom JHOOMWAVE')],
   };
   const radio = { el: null, list: [], i: 0, theme: 'studio' };
   function radioList() { const extra = THEME_SONGS[document.body.dataset.theme] || []; return [...extra, ...BASE.filter((b) => !extra.some((e) => e.src === b.src))]; }
