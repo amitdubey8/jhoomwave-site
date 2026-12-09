@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JHOOM DJ · Your AI DJ (v3 preview)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B0414">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* JHOOMWAVE look. Brand: #7B2FF7 violet · #FF2E88 pink · #FF8A00 orange. Text colours are AA-checked on the dark
+   panels: violet text uses #A98BFF, white text sits only on the deep gradient (#6A1FE0 → #C8146A → #A84500). */
+:root{--bg:#0B0414;--panel:#140A22;--panel-2:#1C1030;--line:#2E1E48;--ink:#F6F1FF;--mute:#A99CC4;
+  --violet:#7B2FF7;--vt:#A98BFF;--b:#FF2E88;--pt:#FF6B9F;--amber:#FF8A00;--a:#A98BFF;--ok:#3DFFA2;--warn:#FFD60A;
+  --wave:linear-gradient(100deg,var(--violet),var(--b) 55%,var(--amber));
+  --deep:linear-gradient(100deg,#6A1FE0,#C8146A 58%,#A84500);
+  --display:"Unbounded","Poppins",system-ui,sans-serif;--body:"Poppins",system-ui,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(900px 520px at 50% -8%,rgb(123 47 247/.22),transparent 65%),radial-gradient(700px 400px at 100% 30%,rgb(255 46 136/.08),transparent 60%)}
+body.pro-on{overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--pt);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 28px max(16px,env(safe-area-inset-right,0px))}
+/* header */
+.top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 6px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:800 17px/1 var(--display);letter-spacing:.02em}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--wave);box-shadow:0 0 14px rgb(255 46 136/.7)}
+.brand span{color:var(--vt);font-weight:600}
+.tag{font:600 10px var(--mono);letter-spacing:.12em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.prev{color:var(--warn);border-color:#5e4a0b}
+.sp{flex:1}
+.ghost{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;height:38px;padding:0 14px;font:600 13px var(--body);white-space:nowrap}
+.ghost:hover{border-color:var(--vt)}
+.addb{border:0;border-radius:999px;height:40px;padding:0 16px;background:var(--deep);color:#fff;font:700 14px var(--body);white-space:nowrap;box-shadow:0 8px 30px -12px rgb(255 46 136/.8)}
+.addb.big{height:56px;padding:0 28px;font:700 17px var(--body)}
+.addb.wide{width:100%}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px;min-width:0}
+h2{margin:0 0 10px;font:700 15px var(--display);letter-spacing:.01em;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+h2 .tag{font-family:var(--mono)}
+.lbl{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--mute)}
+/* stage: the orb is the hero */
+.stage{display:flex;flex-direction:column;align-items:center;min-width:0}
+.orbwrap{position:relative;width:min(86vw,400px);aspect-ratio:1;margin:2px auto 0}
+#orb{display:block;width:100%;height:100%}
+.mcline{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 14px;border-radius:16px 16px 16px 4px;
+  background:#fff;color:#2A0C5C;font:800 clamp(15px,4.2vw,20px)/1.2 var(--body);text-align:center;box-shadow:0 10px 40px -10px rgb(255 46 136/.9)}
+.orbname{margin:2px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.orbname b{font:800 26px/1 var(--display);letter-spacing:.08em;background:var(--wave);-webkit-background-clip:text;background-clip:text;color:transparent}
+#orb-state{font:500 14px var(--body);color:var(--vt);min-height:1.5em}
+/* empty state */
+.hello{text-align:center;max-width:520px;margin:10px auto 4px}
+.hello h1{margin:0 0 8px;font:800 clamp(22px,6vw,34px)/1.18 var(--display)}
+.hello h1 span{display:block;color:var(--pt)}
+.hello p{margin:0 auto 16px;color:var(--mute);font-size:14px;max-width:420px}
+.hello .fine{font-size:12px;margin:12px auto 0}
+body.is-empty .nowcard,body.is-empty .party{display:none}
+body:not(.is-empty) .hello{display:none}
+/* now / next */
+.nowcard{width:100%;max-width:560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px 14px}
+.nowbox,.nextbox{display:flex;flex-direction:column;gap:1px;min-width:0}
+.big{font:700 17px/1.25 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font:500 11.5px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextbox .big{color:var(--pt)}
+.mixin{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.mixin b{font:700 22px/1 var(--mono);font-variant-numeric:tabular-nums}
+.mixin .tech{font:600 13px var(--body);color:var(--amber);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto}
+/* party controls */
+.party{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pb{border:1px solid var(--line);background:var(--panel-2);border-radius:18px;min-height:68px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 15px/1.1 var(--body);min-width:0}
+.pb small{font:500 11px/1.2 var(--body);color:var(--mute)}
+.pb .ic{font-size:20px;line-height:1}
+.pb:active{transform:scale(.97)}
+.pb.ai{grid-column:1/-1;min-height:62px;flex-direction:row;gap:10px;font-size:17px;background:var(--deep);border-color:transparent;color:#fff;box-shadow:0 14px 40px -18px rgb(255 46 136/.9)}
+.pb.ai small{color:#fff;opacity:.92}
+.pb.ai .stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.pb.ai[aria-pressed="true"]{background:var(--panel-2);border:1.5px solid var(--b);box-shadow:none}
+.pb.ai[aria-pressed="true"] small{color:var(--mute);opacity:1}
+.pb[aria-pressed="true"]:not(.ai){border-color:var(--warn);color:var(--warn)}
+.pb.drop{background:linear-gradient(135deg,#5a1a8f,#8a1a52);border-color:transparent;color:#fff}.pb.drop small{color:#ffd9ea}
+.pb.hold{grid-column:span 1}
+.pb.take{grid-column:span 3;background:#7A0E0E;border:2px solid #ff5a5a;color:#fff;letter-spacing:.02em}.pb.take small{color:#ffe0e0}
+.emeter{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:600 10px var(--mono);letter-spacing:.12em;color:var(--mute);margin-top:2px}
+.emeter .bar{flex:1;height:8px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);position:relative;overflow:hidden}
+.emeter .bar i{position:absolute;inset:0 auto 0 0;background:var(--wave);width:0}
+.emeter .bar u{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;left:50%}
+.prolink{grid-column:1/-1;justify-self:center;background:none;border:0;color:var(--vt);font:600 13px var(--body);padding:8px 10px;text-decoration:underline;text-underline-offset:3px}
+/* side column */
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.talk form{display:flex;gap:8px}
+.talk input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);padding:0 14px;font-size:15px}
+.talk input::placeholder{color:#8B7FA6}
+.talk form button{height:48px;border-radius:14px;border:0;padding:0 18px;background:var(--deep);color:#fff;font:700 15px var(--body)}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hints button{border:1px solid var(--line);background:none;border-radius:999px;height:32px;padding:0 12px;font:500 12.5px var(--body);color:var(--vt)}
+.note{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.ailog{font-size:13px;color:#DCD3EE;background:var(--panel-2);border-radius:14px;padding:9px 12px;min-height:1.5em;overflow-wrap:anywhere}
+.ailog b{color:var(--pt);font:600 10.5px var(--mono);letter-spacing:.1em;margin-right:8px}
+.feed{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.feed li{display:flex;gap:10px;align-items:flex-start;font:500 14px/1.4 var(--body);color:var(--ink);overflow-wrap:anywhere;animation:in .35s ease-out}
+.feed li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--c,var(--vt));box-shadow:0 0 10px var(--c,var(--vt))}
+.feed li.you{color:var(--vt)}.feed li.you::before{--c:#fff}
+.feed li:nth-child(n+3){opacity:.72}.feed li:nth-child(n+5){opacity:.5}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.thinkh .dots i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:var(--pt);animation:dot 1.2s infinite}
+.thinkh .dots i:nth-child(2){animation-delay:.2s}.thinkh .dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+/* crate cards */
+.cl{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:560px;overflow:auto}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--panel-2);border:1px solid transparent}
+.card.now{border-color:var(--b);box-shadow:0 0 0 1px rgb(255 46 136/.25),0 10px 30px -18px var(--b)}
+.card.next{border-color:var(--vt)}.card.played{opacity:.55}
+.card .t{min-width:0}
+.card .t b{display:block;font:600 14.5px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .t small{font:500 11.5px var(--body);color:var(--mute)}
+.card .who{font:600 10px var(--mono);letter-spacing:.1em;color:var(--pt);margin-right:6px}.card.next .who{color:var(--vt)}
+.mini{grid-column:1/-1;display:block;width:100%;height:28px}
+.scan{grid-column:1/-1;height:28px;border-radius:8px;background:linear-gradient(90deg,transparent,rgb(169 139 255/.25),transparent) 0 0/40% 100% no-repeat,#160c27;animation:scan 1.3s linear infinite}
+@keyframes scan{to{background-position:160% 0}}
+.badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.bdg{font:600 11px/1 var(--mono);padding:5px 8px;border-radius:999px;background:#25173d;color:var(--ink);white-space:nowrap}
+.bdg.bpm{color:var(--vt)}.bdg.key{color:var(--pt)}.bdg.dur{color:var(--mute)}
+.bdg.prev{background:#3a2e05;color:var(--warn)}
+.bdg.req{background:#0d3a27;color:var(--ok)}
+.chip{font:600 11px/1 var(--mono);padding:5px 9px;border-radius:999px;border:1px dashed var(--amber);background:none;color:var(--amber);white-space:nowrap}
+.en{display:inline-flex;align-items:center;gap:5px;font:600 10px var(--mono);color:var(--mute)}
+.en span{display:inline-block;width:42px;height:6px;border-radius:4px;background:#2E1E48;overflow:hidden}.en i{display:block;height:100%;background:var(--wave)}
+.card .act{display:flex;gap:5px;grid-row:1;grid-column:2}
+.card .act button{height:34px;min-width:36px;border-radius:10px;border:1px solid var(--line);background:none;font:600 12px var(--body);padding:0 9px}
+.card .act .rq{border-color:var(--ok);color:var(--ok)}
+.empty{padding:14px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px;margin-top:10px;font-size:13px}
+/* settings */
+.settings summary{cursor:pointer;font:700 15px var(--display);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:"＋";color:var(--vt)}.settings[open] summary::after{content:"－"}
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.opts label{display:flex;gap:6px;align-items:center}
+.opts select{height:34px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);padding:0 6px}
+.honest{margin:12px 0 0;font-size:12.5px;color:var(--mute)}.honest b{color:var(--ink)}
+/* PRO drawer: full manual decks, mixer and FX (unchanged engine) */
+.pro{position:fixed;inset:0;z-index:20;background:rgb(6 2 12/.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto;overscroll-behavior:contain}
+.pro-in{max-width:1400px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-left,0px)) 28px;min-height:100%;background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.pro-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 0 10px;background:var(--bg);flex-wrap:wrap}
+.pro-top h2{margin:0;font-size:18px}
+.pro-top .live{flex:1;min-width:180px;font:500 12.5px var(--body);color:var(--vt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pro-note{font-size:12px;color:var(--mute);margin:0 0 10px}
+.pro h3{margin:0 0 8px;font:600 11px var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.console{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px) minmax(0,1fr);gap:10px;align-items:start}
+.deck{--c:var(--a)}.deck.B{--c:var(--b)}
+.deck.live{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent),0 16px 50px -24px var(--c)}
+.dh{display:flex;gap:8px;align-items:center}
+.dl{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:800 13px var(--display);background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);flex:none}
+.dt{flex:1;min-width:0}.dt b{display:block;font:700 15px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt small{font:500 11px var(--mono);color:var(--mute)}
+.dbpm{text-align:right;font:700 20px var(--mono);font-variant-numeric:tabular-nums}.dbpm small{display:block;font:500 10px var(--mono);color:var(--mute)}
+.pro canvas{display:block;width:100%;border-radius:10px;background:#0d0619}
+.zoom{height:96px;margin-top:8px;touch-action:none}.over{height:30px;margin-top:6px;cursor:pointer;touch-action:none}
+.dtime{display:flex;justify-content:space-between;font:600 12px var(--mono);margin-top:5px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.dbtn{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin-top:8px}
+.dbtn button{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;min-height:48px;font:700 13px var(--body)}
+.dbtn .play{background:color-mix(in srgb,var(--c) 20%,var(--panel-2));border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.dbtn .play[aria-pressed="true"]{background:var(--c);color:#0B0414}
+.dbtn .sync[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.tempo{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-top:8px;font:600 11px var(--mono);color:var(--mute)}
+.tempo input{width:100%;accent-color:var(--c)}.tempo b{color:var(--ink);min-width:58px;text-align:right}
+.hot{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.hot.jump{grid-template-columns:repeat(7,1fr)}
+.hot button{min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);font:700 12px var(--mono);padding:0;min-width:0}
+.hot button.set{background:color-mix(in srgb,var(--violet) 55%,var(--panel-2));border-color:var(--violet)}.hot .clr[aria-pressed="true"]{border-color:var(--b);color:var(--b)}
+.loadsel{width:100%;margin-top:8px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);padding:0 8px}
+.mx{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:8px}
+.ch{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ch.A{--c:var(--a)}.ch.B{--c:var(--b)}
+.kn{display:grid;grid-template-columns:34px minmax(0,1fr) 30px;gap:5px;align-items:center;font:600 10px var(--mono);color:var(--mute)}
+.kn input{width:100%;accent-color:var(--c);min-width:0}
+.kill{height:24px;border-radius:7px;border:1px solid var(--line);background:none;font:700 9px var(--mono);padding:0}
+.kill[aria-pressed="true"]{background:#5e0b0b;border-color:#c33;color:#fff}
+.fad{display:flex;justify-content:center;margin-top:4px}
+.fad input{writing-mode:vertical-lr;direction:rtl;height:110px;width:28px;accent-color:var(--c)}
+.meter{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 9px var(--mono);color:var(--mute)}
+.vu{display:flex;gap:3px;height:150px;align-items:flex-end}
+.vu i{width:9px;border-radius:3px;background:linear-gradient(0deg,var(--ok),var(--warn) 75%,var(--b));height:2%}
+.gr{font:600 10px var(--mono);color:var(--warn);min-height:12px}
+.xf{margin-top:10px}.xf input{width:100%;accent-color:var(--ink)}
+.row{display:flex;justify-content:space-between;font:600 10px var(--mono);color:var(--mute)}
+.mvol{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:6px;font:600 10px var(--mono);color:var(--mute)}
+.fxp{margin-top:10px}
+.fx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.fx button{border:0;border-radius:12px;min-height:54px;padding:6px 4px;font:700 12px/1.1 var(--body);color:#fff;background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line);user-select:none;-webkit-user-select:none;min-width:0;overflow-wrap:anywhere}
+.fx button small{display:block;font:500 9.5px var(--mono);opacity:.8;margin-top:2px}
+.fx button.hit,.fx button:active{box-shadow:inset 0 0 0 2px var(--b),0 0 20px rgb(255 46 136/.45)}
+.fx .r{background:linear-gradient(135deg,#3a1670,#22103d)}.fx .e{background:linear-gradient(135deg,#2a1a6b,#140c2e)}
+.fx .s{background:linear-gradient(135deg,#6b3a06,#2a1606)}.fx .d{background:linear-gradient(135deg,#6b1243,#2b0d24)}.fx .m{background:linear-gradient(135deg,#0b5e3a,#06261a)}
+/* SIMPLE MODE (default): orb, one status line, four big buttons. Everything technical lives behind "Pro". */
+body.simple .pro-only{display:none!important}
+body:not(.simple) .simple-only{display:none!important}
+.modelink{background:none;border:0;color:var(--vt);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;padding:8px 6px;white-space:nowrap}
+.helper{position:relative;max-width:560px;margin:4px auto 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 40px 10px 10px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.helper li{list-style:none;display:flex;align-items:center;gap:7px;font:600 13px/1.2 var(--body);color:var(--mute);min-width:0}
+.helper li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--display);background:var(--panel-2);border:1px solid var(--line);color:var(--mute)}
+.helper li.on{color:var(--ink)}.helper li.on b{background:var(--deep);border-color:transparent;color:#fff}
+.helper li.done b{background:#0d3a27;border-color:transparent;color:var(--ok)}
+.helper .x{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--mute);font:600 16px var(--body)}
+.hello .demo{display:block;margin:12px auto 0;height:48px;padding:0 22px;font-size:15px}
+.hello .demo[disabled]{opacity:.6;cursor:wait}
+.status{width:100%;max-width:560px;margin:10px auto 0;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font:600 16px/1.4 var(--body);text-align:center;overflow-wrap:anywhere}
+.status b{color:var(--pt);font-weight:700}
+.status small{display:block;font:500 13px var(--body);color:var(--mute);margin-top:2px}
+body.simple .layout{grid-template-columns:minmax(0,1fr)}
+body.simple .stage{position:static}
+body.simple .party{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.simple .pb{min-height:76px;font-size:16px}
+body.simple .pb.ai{min-height:72px;font-size:20px}
+body.simple.is-live #p-ai{display:none}
+body.simple:not(.is-live) #p-skip,body.simple:not(.is-live) #p-edn,body.simple:not(.is-live) #p-eup,body.simple:not(.is-live) #p-ruko{display:none}
+#p-ruko[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.morelinks{grid-column:1/-1;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+@media (max-width:520px){body.simple .party{grid-template-columns:repeat(2,minmax(0,1fr))}.helper li{font-size:12px}}
+/* desktop: orb stage on the left, AI's mind + crate on the right */
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:22px;align-items:start;margin-top:6px}
+  .stage{position:sticky;top:10px}
+  .orbwrap{width:min(40vw,470px)}
+  .big{font-size:19px}
+  .cl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1100px){.console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mixer{grid-column:1/-1;grid-row:2}.fx{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){
+  .console{grid-template-columns:minmax(0,1fr)}.mixer{grid-row:auto}.zoom{height:72px}.fx button{min-height:58px}
+  .top .tag.prev{display:none}
+  .pb{min-height:60px;font-size:14px}.pb small{font-size:10.5px}
+}
+@media (max-width:380px){.pb small{display:none}.pb{min-height:54px}.pb.ai small{display:block}.ghost{padding:0 10px}.addb{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="is-empty simple">
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="../"><i aria-hidden="true"></i>JHOOM <span>DJ</span></a>
+  <span class="tag prev">PREVIEW · NOT LIVE ON SITE</span><span class="sp"></span>
+  <button class="modelink simple-only" type="button" id="to-pro">Pro</button>
+  <button class="modelink pro-only" type="button" id="to-simple">← Simple</button>
+  <button class="ghost pro-only" type="button" data-pro aria-expanded="false" aria-controls="pro">🎛 Pro decks</button>
+  <button class="addb pro-only" type="button" data-add>＋ Gaane</button>
+</header>
+<input id="files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden>
+
+<ol class="helper simple-only" id="helper" aria-label="Kaise chalayein">
+  <li id="h1"><b>1</b>Gaane daalo</li><li id="h2"><b>2</b>Party shuru</li><li id="h3"><b>3</b>Enjoy</li>
+  <button class="x" type="button" id="helper-x" aria-label="Help band karo">✕</button>
+</ol>
+<main class="layout">
+<section class="stage" aria-label="JHOOM, your AI DJ">
+  <div class="orbwrap"><canvas id="orb" aria-hidden="true"></canvas><div class="mcline" id="mc" hidden></div></div>
+  <p class="orbname"><b>JHOOM</b><span id="orb-state">Gaanon ka intezaar…</span></p>
+
+  <div class="hello">
+    <h1>Apne gaane daalo — <span>JHOOM DJ party sambhaal lega</span></h1>
+    <p>Gaane chuno, “Party shuru” dabao. JHOOM khud agla gaana chunega aur beech mein mix karega. Gaane isi phone / laptop pe rehte hain.</p>
+    <button class="addb big" type="button" data-add id="add-big">🎵 Apne gaane daalo</button>
+    <button class="ghost demo" type="button" id="demo">▶ Demo sunao</button>
+    <p class="fine" id="demo-note">Demo mein JHOOMWAVE ke apne gaane bajte hain. Apne gaane: MP3 / M4A / WAV — sirf woh jo aapke hain ya jinhe bajane ka haq hai.</p>
+  </div>
+
+  <p class="status simple-only" id="status" aria-live="polite" hidden></p>
+
+  <div class="nowcard pro-only" aria-live="polite">
+    <div class="nowbox"><span class="lbl">ABHI BAJ RAHA</span><span class="big" id="now-t">—</span><span class="sub" id="now-s">Add your own songs, then tap Start AI DJ</span></div>
+    <div class="nextbox"><span class="lbl">AGLA</span><span class="big" id="next-t">—</span><span class="sub" id="next-s">&nbsp;</span></div>
+    <div class="mixin"><span class="lbl" id="mix-l">MIX IN</span><b id="mix-in">--:--</b><span class="tech" id="mix-tech">&nbsp;</span></div>
+  </div>
+
+  <section class="party" aria-label="Party controls">
+    <button class="pb ai" id="p-ai" type="button" aria-pressed="false"><span class="ic">▶</span><span class="stack">Party shuru<small>JHOOM gaane chun ke khud mix karega</small></span></button>
+    <button class="pb" id="p-skip" type="button"><span class="ic">⏭️</span>Agla gaana<small>abhi mix karo</small></button>
+    <button class="pb" id="p-edn" type="button"><span class="ic">⬇</span>Energy<small>thoda aaram</small></button>
+    <button class="pb" id="p-eup" type="button"><span class="ic">⬆</span>Energy<small>aur josh</small></button>
+    <button class="pb simple-only" id="p-ruko" type="button" aria-pressed="false"><span class="ic">⏸️</span>Ruko<small>yahi gaana chalne do</small></button>
+    <button class="pb drop pro-only" id="p-drop" type="button"><span class="ic">💥</span>Drop now<small>banger next</small></button>
+    <button class="pb hold pro-only" id="p-hold" type="button" aria-pressed="false"><span class="ic">✋</span>Hold<small>isi pe ruko</small></button>
+    <button class="pb take pro-only" id="p-take" type="button"><span class="ic">🛑</span>TAKE OVER<small>AI band, yeh gaana chalta rahe</small></button>
+    <div class="emeter pro-only"><span>SET</span><span class="bar"><i id="e-cur"></i><u id="e-tgt"></u></span><span id="e-txt">warm-up</span></div>
+    <button class="prolink pro-only" type="button" data-pro aria-expanded="false" aria-controls="pro">Pro decks, EQ aur FX kholo →</button>
+    <div class="morelinks simple-only"><button class="modelink" type="button" data-add>＋ Aur gaane daalo</button></div>
+  </section>
+</section>
+
+<aside class="side pro-only">
+  <section class="panel talk" aria-labelledby="talk-h">
+    <h2 id="talk-h">Bol ke bolo <span class="tag">TEXT COMMANDS · VOICE ABHI NAHI</span></h2>
+    <form id="cmd-f" autocomplete="off"><input id="cmd" type="text" enterkeyhint="send" aria-label="JHOOM ko likh ke bolo" placeholder="energy badhao, drop, skip…"><button type="submit">Bolo</button></form>
+    <div class="hints" aria-label="Quick commands"><button type="button" data-say="energy badhao">energy badhao</button><button type="button" data-say="energy kam karo">energy kam karo</button><button type="button" data-say="drop">drop</button><button type="button" data-say="skip">skip</button><button type="button" data-say="ruk ja">ruk ja</button><button type="button" data-say="take over">take over</button></div>
+    <p class="note">Simple keyword rules, no AI chat: har command ek party button dabata hai.</p>
+  </section>
+
+  <section class="panel think" aria-labelledby="think-h">
+    <h2 id="think-h" class="thinkh"><span>JHOOM soch raha hai<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span></h2>
+    <div class="ailog" id="ailog"><b>AI DJ</b>Waiting for songs. Your files stay on this device; nothing is uploaded.</div>
+    <ol class="feed" id="thoughts" role="log" aria-live="polite" aria-label="What JHOOM is deciding"></ol>
+  </section>
+
+  <section class="panel crate">
+    <h2>Aapka crate <span class="tag" id="crate-n">0 songs</span></h2>
+    <button class="addb wide" type="button" data-add>＋ Is phone / laptop se gaane daalo</button>
+    <ul class="cl" id="crate"></ul>
+    <div class="empty" id="crate-empty">Abhi koi gaana nahi. MP3 / M4A / WAV files jo aapki hain. Main unhe yahin browser mein sunta hoon (tempo, beat grid, key, energy, mix points) — device se bahar kuch nahi jaata.</div>
+  </section>
+
+  <details class="panel settings">
+    <summary>Settings aur honest notes</summary>
+    <div class="opts">
+      <label>Set length <select id="setlen"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select></label>
+      <label>MC voice <select id="mcv"><option value="f">Female</option><option value="m">Male</option></select></label>
+      <label><input type="checkbox" id="incprev"> Previews (&lt;90 s) bhi auto-mix mein</label>
+      <label><input type="checkbox" id="wake" checked> Screen jagti rahe</label>
+      <label><input type="checkbox" id="bgmode"> Background mode (experimental)</label>
+    </div>
+    <p class="honest"><b>Honest notes.</b> Tempo changes use the speed control, so pitch moves with tempo (no keylock / time-stretch yet); the range is ±6 %. If a BPM looks double or half (e.g. 168 instead of 84), the crate shows an "84 ya 168?" chip: open Pro and tap ×2 / ÷2 or TAP along with the beat. Songs under 90 s are marked PREVIEW and left out of the auto-mix unless you allow them.
+      Beat grid, key and "vocal-safe" points are automatic guesses: check them on the waveform. JHOOM's thoughts are built from the planner's real decisions by fixed rules — there is no chatbot and no voice input yet.
+      On phones, keep the screen on for a party: with the screen locked some phones (especially iPhones) pause web audio. Plug the phone or laptop into the speaker by cable or Bluetooth.
+      Only use songs you own or have the right to play.</p>
+  </details>
+</aside>
+</main>
+</div>
+
+<div class="pro" id="pro" role="dialog" aria-modal="true" aria-labelledby="pro-h" hidden>
+  <div class="pro-in">
+    <div class="pro-top"><h2 id="pro-h">🎛 Pro decks</h2><span class="live" id="pro-live">JHOOM</span><button class="ghost" type="button" id="pro-close">✕ Wapas party screen</button></div>
+    <p class="pro-note">Full manual control. While JHOOM is mixing, the knobs follow its automation. Pressing PLAY / PAUSE on a deck hands the decks to you (manual mode).</p>
+    <section class="console">
+      <div class="panel deck A" id="deck-A"></div>
+      <div class="panel mixer">
+        <h3>Mixer <span id="mx-note"></span></h3>
+        <div class="mx">
+          <div class="ch A" id="ch-A"></div>
+          <div class="meter"><div class="vu"><i id="vu-l"></i><i id="vu-r"></i></div><span>MASTER</span><span class="gr" id="gr"></span></div>
+          <div class="ch B" id="ch-B"></div>
+        </div>
+        <div class="xf"><div class="row"><span>A</span><span>CROSSFADER</span><span>B</span></div><input id="xf" type="range" min="0" max="1" step=".01" value=".5" aria-label="Crossfader"></div>
+        <div class="mvol"><span>MASTER</span><input id="mvol" type="range" min="0" max="1" step=".01" value=".85" aria-label="Master volume"></div>
+      </div>
+      <div class="panel deck B" id="deck-B"></div>
+    </section>
+    <section class="panel fxp">
+      <h3>Live FX <span>quantised to the beat of the live deck</span></h3>
+      <div class="fx" id="fx">
+        <button class="e" data-fx="echo">ECHO OUT<small>tempo-synced</small></button>
+        <button class="r" data-roll="1">ROLL 1<small>hold</small></button>
+        <button class="r" data-roll="2">ROLL 2<small>hold</small></button>
+        <button class="r" data-roll="4">ROLL 4<small>hold</small></button>
+        <button class="r" data-roll="8">ROLL 8<small>hold</small></button>
+        <button class="s" data-fx="sweep">FILTER RISE<small>8 beats</small></button>
+        <button class="s" data-fx="noise">NOISE RISE<small>8 beats</small></button>
+        <button class="e" data-fx="brake">BRAKE<small>stop</small></button>
+        <button class="e" data-fx="spin">BACKSPIN<small>stop</small></button>
+        <button class="d" data-fx="horn">AIRHORN<small>synth</small></button>
+        <button class="d" data-drop="sfx_ship_horn_waves">SHIP HORN<small>SFX</small></button>
+        <button class="d" data-drop="tag_on_the_deck">JHOOMWAVE<small>voice tag</small></button>
+        <button class="d" data-drop="peak_make_some_noise">MAKE NOISE<small>voice</small></button>
+        <button class="d" data-drop="goodnight">GOODNIGHT<small>voice</small></button>
+        <button class="m" data-fx="mc">🎤 MC<small>hype line</small></button>
+        <button class="m" data-fx="bassdrop">BASS DROP<small>1 bar</small></button>
+      </div>
+    </section>
+  </div>
+</div>
+<audio id="bg-audio" playsinline hidden></audio>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
