@@ -4,17 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E0518"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"></noscript>
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/nav.css"><link rel="stylesheet" href="/css/app.css">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JHOOMWAVE">
 <title>Custom Songs for Wedding Planners, Venues, DJs &amp; Companies | JHOOMWAVE for Business</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="JHOOMWAVE"><meta property="og:url" content="https://jhoomwave.com/business/"><meta property="og:title" content="JHOOMWAVE for Business · Songs and sound under your name"><meta property="og:image" content="https://jhoomwave.com/img/og-home.jpg"><meta property="og:image:secure_url" content="https://jhoomwave.com/img/og-home.jpg"><link rel="image_src" href="https://jhoomwave.com/img/og-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://jhoomwave.com/img/og-home.jpg">
 <meta name="description" content="Wedding planners, venues, DJs, companies, shops and schools: songs, entries and a host voice under your own name. Monthly plans from ₹2,999 with GST invoice.">
+<link rel="preload" as="image" type="image/webp" href="/img/events/office-640.webp" media="(max-width:640px)" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="/img/events/office.webp" media="(min-width:641px)" fetchpriority="high">
 <link rel="canonical" href="https://jhoomwave.com/business/">
 
 <style>
 .bh{position:relative;overflow:hidden;padding-block:64px 56px}
 .bh::before{content:"";position:absolute;inset:0;background:url(/img/events/office.jpg) center/cover;opacity:.18}
+.bh::before{background-image:image-set(url(/img/events/office.webp) type("image/webp"),url(/img/events/office.jpg) type("image/jpeg"))}
+@media (max-width:640px){.bh::before{background-image:image-set(url(/img/events/office-640.webp) type("image/webp"),url(/img/events/office.jpg) type("image/jpeg"))}}
 .bh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(14 5 24/.5),var(--night))}
 .bh>.wrap{position:relative;z-index:1}
 .bh h1{font-weight:900;font-size:clamp(40px,6vw,76px);line-height:1;max-width:14ch}
@@ -164,8 +167,6 @@ window.jwWireForm&&jwWireForm({form:'df',actions:'d-act',collect:()=>{const v=id
 </script>
 <nav class="tb" aria-label="Quick"><a href="/"><span aria-hidden="true">🏠</span>Home</a><a href="/#shop"><span aria-hidden="true">🎵</span>Songs</a><a href="/#make" class="mk"><span aria-hidden="true">＋</span>Make</a><a href="/weddings/"><span aria-hidden="true">💍</span>Weddings</a><a href="/kids/"><span aria-hidden="true">🧸</span>Kids</a></nav>
 <script src="/js/nav.js"></script>
-<script src="/js/jhoomi.js" defer></script>
-<script src="/js/livechat.js" defer></script>
-<script src="/js/welcome.js" defer></script>
+<script>/* helpers (Jhoomi, live chat, welcome) load after the page is shown */(function(){var go=function(){["/js/jhoomi.js","/js/livechat.js","/js/welcome.js"].forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})};var idle=function(){window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,200)};document.readyState==="complete"?idle():addEventListener("load",idle)})()</script>
 </body>
 </html>

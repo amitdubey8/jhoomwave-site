@@ -4,12 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E0518"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"></noscript>
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/nav.css"><link rel="stylesheet" href="/css/app.css">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JHOOMWAVE">
 <title>Personalised Song with Name | Birthday, Wedding Entry &amp; Kids Songs in Hindi – JHOOMWAVE</title>
 <meta property="og:description" content="Songs made for the people you love: birthday, shaadi, kids, family and brands. Hindi, Hinglish, Punjabi, English. Free preview first."><meta property="og:title" content="JHOOMWAVE · Your song. Your name. 🎶"><meta property="og:image" content="https://jhoomwave.com/img/og-home.jpg"><meta property="og:image:secure_url" content="https://jhoomwave.com/img/og-home.jpg"><link rel="image_src" href="https://jhoomwave.com/img/og-home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://jhoomwave.com/img/og-home.jpg">
 <meta name="description" content="Get a personalised song with your name: birthday songs, wedding entry songs, kids, couple and devotional songs in Hindi, Hinglish, Punjabi &amp; English. Free preview, from ₹9.">
+<link rel="preload" as="image" type="image/webp" href="/img/events/hero-640.webp" media="(max-width:640px)" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="/img/events/hero.webp" media="(min-width:641px)" fetchpriority="high">
 <link rel="canonical" href="https://jhoomwave.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JHOOMWAVE"><meta property="og:url" content="https://jhoomwave.com/">
 
@@ -21,6 +22,8 @@
 /* hero */
 .hero{position:relative;overflow:hidden;padding-block:clamp(48px,7vw,96px) clamp(56px,8vw,100px)}
 .hero::before{content:"";position:absolute;inset:0;background:url(/img/events/hero.jpg) center/cover;opacity:.22}
+.hero::before{background-image:image-set(url(/img/events/hero.webp) type("image/webp"),url(/img/events/hero.jpg) type("image/jpeg"))}
+@media (max-width:640px){.hero::before{background-image:image-set(url(/img/events/hero-640.webp) type("image/webp"),url(/img/events/hero.jpg) type("image/jpeg"))}}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 85% 10%,rgb(255 46 136/.22),transparent 60%),linear-gradient(180deg,rgb(14 5 24/.4),var(--night) 92%)}
 .hero>.wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,64px);align-items:center}
 .hero h1{font-weight:900;font-size:clamp(40px,7vw,88px);line-height:.98;overflow-wrap:anywhere}
@@ -142,6 +145,7 @@
 .xt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:300px;padding:20px;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;background:var(--bg) center/cover;border:1px solid var(--line);isolation:isolate;transition:transform .25s}
 .xt::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(10 3 20/.05) 20%,rgb(10 3 20/.92))}
 .xt:hover{transform:translateY(-4px)}
+@supports (background-image:image-set(url(a.webp) type("image/webp"))){.xt{background-image:var(--bgw,var(--bg))}}
 .xt .k{font:600 13px var(--body);color:#FFD1E6}.xt b{font:800 20px/1.2 var(--display)}.xt i{font-style:normal;font:600 13.5px var(--body);color:var(--gold)}
 @media (max-width:520px){.xp{grid-template-columns:1fr}.xt{min-height:220px}}
 .item .ord{font:600 13.5px var(--body);color:var(--gold);text-decoration:none;margin-right:auto;margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
@@ -238,11 +242,11 @@
   <div class="wrap">
     <div class="sh"><h2>Explore JHOOMWAVE</h2><p>Every celebration has its own corner. Pick yours.</p></div>
     <div class="xp">
-      <a class="xt" href="/weddings/" style="--bg:url(/img/tiles/weddings.jpg)"><span class="k">💍 Weddings &amp; family</span><b>Shaadi ka har pal, aapke naam ka gaana</b><i>Entry · varmala · bidai · anniversary →</i></a>
-      <a class="xt" href="/kids/" style="--bg:url(/img/tiles/kids.jpg)"><span class="k">🧸 Kids</span><b>Pehli lori se pehle birthday tak</b><i>Lullabies · stories · 1st birthday →</i></a>
-      <a class="xt" href="/anthem/" style="--bg:url(/img/tiles/anthem.jpg)"><span class="k">🎶 Our anthem</span><b>Jhoom jhoom JHOOMWAVE!</b><i>Watch the music video →</i></a>
-      <a class="xt" href="/music/" style="--bg:url(/img/music/chaand_se_zyada.jpg)"><span class="k">🎙 JHOOMWAVE Music</span><b>Our own songs. New: Chaand Se Zyada</b><i>Listen to the preview →</i></a>
-      <a class="xt" href="/studio/" style="--bg:url(/img/tiles/studio.jpg)"><span class="k">🎧 Studio</span><b>Hear every kind of song we make</b><i>Birthdays · anthems · announcements →</i></a>
+      <a class="xt" href="/weddings/" style="--bg:url(/img/tiles/weddings.jpg);--bgw:image-set(url(/img/tiles/weddings.webp) type('image/webp'),url(/img/tiles/weddings.jpg) type('image/jpeg'))"><span class="k">💍 Weddings &amp; family</span><b>Shaadi ka har pal, aapke naam ka gaana</b><i>Entry · varmala · bidai · anniversary →</i></a>
+      <a class="xt" href="/kids/" style="--bg:url(/img/tiles/kids.jpg);--bgw:image-set(url(/img/tiles/kids.webp) type('image/webp'),url(/img/tiles/kids.jpg) type('image/jpeg'))"><span class="k">🧸 Kids</span><b>Pehli lori se pehle birthday tak</b><i>Lullabies · stories · 1st birthday →</i></a>
+      <a class="xt" href="/anthem/" style="--bg:url(/img/tiles/anthem.jpg);--bgw:image-set(url(/img/tiles/anthem.webp) type('image/webp'),url(/img/tiles/anthem.jpg) type('image/jpeg'))"><span class="k">🎶 Our anthem</span><b>Jhoom jhoom JHOOMWAVE!</b><i>Watch the music video →</i></a>
+      <a class="xt" href="/music/" style="--bg:url(/img/music/chaand_se_zyada.jpg);--bgw:image-set(url(/img/music/chaand_se_zyada.webp) type('image/webp'),url(/img/music/chaand_se_zyada.jpg) type('image/jpeg'))"><span class="k">🎙 JHOOMWAVE Music</span><b>Our own songs. New: Chaand Se Zyada</b><i>Listen to the preview →</i></a>
+      <a class="xt" href="/studio/" style="--bg:url(/img/tiles/studio.jpg);--bgw:image-set(url(/img/tiles/studio.webp) type('image/webp'),url(/img/tiles/studio.jpg) type('image/jpeg'))"><span class="k">🎧 Studio</span><b>Hear every kind of song we make</b><i>Birthdays · anthems · announcements →</i></a>
     </div>
   </div>
 </section>
@@ -260,7 +264,7 @@
       </ul>
       <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn pri" href="/console/">Try the Booth free</a><span class="muted" style="align-self:center">Night Pass ₹299</span></div>
     </div>
-    <div class="img"><img src="/img/booth.jpg" alt="JHOOMWAVE Booth: two decks, mixer, effects, host prompts and set list" loading="lazy" width="1366" height="768"></div>
+    <div class="img"><picture><source type="image/webp" srcset="/img/booth-683.webp 683w, /img/booth.webp 1366w" sizes="(max-width:860px) 100vw, 50vw"><img src="/img/booth.jpg" alt="JHOOMWAVE Booth: two decks, mixer, effects, host prompts and set list" loading="lazy" width="1366" height="768"></picture></div>
   </div>
 </section>
 
@@ -375,7 +379,8 @@ let ty=null;vw.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passi
 vw.addEventListener('touchend',e=>{if(ty===null)return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(dy<-70)openV(vi+1);else if(dy>90)closeV()},{passive:true});
 const fv=$('fv'),fp=$('fp'),wide=matchMedia('(min-width:761px)');
 const fsrc=()=>wide.matches?'/video/anthem_wide':'/video/anthem';
-function fprep(){const b=fsrc();if(!fv.dataset.s||fv.dataset.s!==b){const t=fv.currentTime||0,pl=!fv.paused;fv.dataset.s=b;fv.poster=b+'.jpg';fp.style.backgroundImage=`url(${b}.jpg)`;fv.src=b+'.mp4';if(t)fv.currentTime=t;if(pl)fv.play().catch(()=>{})}}
+const PX=(()=>{try{return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0?'.webp':'.jpg'}catch(e){return'.jpg'}})();
+function fprep(){const b=fsrc();if(!fv.dataset.s||fv.dataset.s!==b){const t=fv.currentTime||0,pl=!fv.paused;fv.dataset.s=b;fv.poster=b+PX;fp.style.backgroundImage=`url(${b+PX})`;fv.src=b+'.mp4';if(t)fv.currentTime=t;if(pl)fv.play().catch(()=>{})}}
 fprep();wide.addEventListener?wide.addEventListener('change',fprep):wide.addListener(fprep);
 function fplay(){fprep();$('fgo').hidden=true;window.jwSolo&&jwSolo(fv);fv.play().catch(()=>{});track('anthem_video_play')}
 $('fgo').addEventListener('click',fplay);$('fplay').addEventListener('click',()=>{fp.scrollIntoView({behavior:'smooth',block:'center'});fplay()});
@@ -416,8 +421,6 @@ paint();
 </script>
 <nav class="tb" aria-label="Quick"><a href="/" aria-current="page"><span aria-hidden="true">🏠</span>Home</a><a href="/#shop"><span aria-hidden="true">🎵</span>Songs</a><a href="/#make" class="mk"><span aria-hidden="true">＋</span>Make</a><a href="/weddings/"><span aria-hidden="true">💍</span>Weddings</a><a href="/kids/"><span aria-hidden="true">🧸</span>Kids</a></nav>
 <script src="/js/nav.js"></script>
-<script src="/js/jhoomi.js" defer></script>
-<script src="/js/livechat.js" defer></script>
-<script src="/js/welcome.js" defer></script>
+<script>/* helpers (Jhoomi, live chat, welcome) load after the page is shown */(function(){var go=function(){["/js/jhoomi.js","/js/livechat.js","/js/welcome.js"].forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})};var idle=function(){window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,200)};document.readyState==="complete"?idle():addEventListener("load",idle)})()</script>
 </body>
 </html>

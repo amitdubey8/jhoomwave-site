@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E0518"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"></noscript>
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/nav.css"><link rel="stylesheet" href="/css/app.css">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JHOOMWAVE">
 <title>Kids Birthday Song with Name | Lori, Bedtime Stories &amp; 1st Birthday Songs – JHOOMWAVE</title>
@@ -174,8 +174,6 @@ $('k-copy').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 </script>
 <nav class="tb" aria-label="Quick"><a href="/"><span aria-hidden="true">🏠</span>Home</a><a href="/#shop"><span aria-hidden="true">🎵</span>Songs</a><a href="/#make" class="mk"><span aria-hidden="true">＋</span>Make</a><a href="/weddings/"><span aria-hidden="true">💍</span>Weddings</a><a href="/kids/" aria-current="page"><span aria-hidden="true">🧸</span>Kids</a></nav>
 <script src="/js/nav.js"></script>
-<script src="/js/jhoomi.js" defer></script>
-<script src="/js/livechat.js" defer></script>
-<script src="/js/welcome.js" defer></script>
+<script>/* helpers (Jhoomi, live chat, welcome) load after the page is shown */(function(){var go=function(){["/js/jhoomi.js","/js/livechat.js","/js/welcome.js"].forEach(function(u){var s=document.createElement("script");s.src=u;s.async=false;document.body.appendChild(s)})};var idle=function(){window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,200)};document.readyState==="complete"?idle():addEventListener("load",idle)})()</script>
 </body>
 </html>
