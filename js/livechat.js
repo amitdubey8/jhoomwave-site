@@ -3,6 +3,8 @@
    with a secret token kept only in this browser. The public key below can do nothing else (row-level security). */
 (function () {
   if (/^\/(office|console)(\/|$)/.test(location.pathname)) return;
+  /* phones: keep the chat sheet exactly as tall as the visible screen, so the on-screen keyboard never hides the message box */
+  if (!window.__jwvv && window.visualViewport) { window.__jwvv = 1; const vv = visualViewport, fit = () => document.documentElement.style.setProperty('--jw-vvh', Math.round(vv.height) + 'px'); vv.addEventListener('resize', fit); fit(); }
   const CFG = { url: 'https://srcclctqfkagpolhocqf.supabase.co',
     key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNyY2NsY3RxZmthZ3BvbGhvY3FmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDY1OTYsImV4cCI6MjExMTEyMjU5Nn0.0_T3iBE2ssrABWWbL8hkLqOOvpany5uP2LSFlhi0G54' };
   const rpc = async (fn, body) => {
@@ -63,7 +65,12 @@
     $('.lc-st span').textContent = on ? 'Online now · usually replies in a minute' : 'A real person replies right here';
     document.querySelectorAll('.jh-chat').forEach((b) => b.classList.toggle('on', on));
   }
-  async function checkStatus() { try { const r = await rpc('chat_status'); setStatus(!!(r && r.online)); } catch (e) { setStatus(false); } }
+  async function checkStatus() { try { const r = await rpc('chat_status'); setStatus(!!(r && r.online)); } catch (e) { setStatus(false); $('.lc-st span').textContent = 'Chat is offline right now · DM @jhoomwave'; } }
+  // error line with a working fallback: Instagram DM always reaches the team, even when chat is down
+  function fail(t, ig) {
+    err.textContent = t;
+    if (ig) { const a = el('a', '', 'DM @jhoomwave on Instagram'); a.href = 'https://www.instagram.com/jhoomwave/'; a.target = '_blank'; a.rel = 'noopener'; err.append(' ', a, '.'); }
+  }
 
   function draw(m) {
     if (seen.includes(m.id)) return; seen.push(m.id);
@@ -113,7 +120,7 @@
       const r = await rpc('chat_start', { p_name: nameIn.value.trim(), p_contact: contact, p_consent: !!contact, p_text: text, p_page: location.pathname.slice(0, 200) });
       chat = { id: r.id, token: r.token, last: 0, contact: !!contact }; store.set(chat); start.reset(); view(); await poll(); schedule();
       try { window.track && window.track('chat_start'); } catch (x) {}
-    } catch (x) { err.textContent = 'Could not start the chat right now. Please DM @jhoomwave on Instagram.'; }
+    } catch (x) { fail('Sorry, the chat could not connect right now. Your message is still in the box. Try again in a minute, or', true); }
     go.disabled = false; go.textContent = 'Start chat';
   });
   send.addEventListener('submit', async (e) => {
@@ -121,13 +128,13 @@
     const inp = send.querySelector('input'), text = inp.value.trim(); if (!text || !chat) return;
     inp.value = '';
     try { await rpc('chat_send', { p_id: chat.id, p_token: chat.token, p_text: text }); await poll(); }
-    catch (x) { inp.value = text; err.textContent = /slow/.test(x.message) ? 'Too many messages at once. Wait a minute.' : 'Not sent. Check your internet and try again.'; }
+    catch (x) { inp.value = text; if (/slow/.test(x.message)) fail('Too many messages at once. Wait a minute.'); else fail('Not sent. Check your internet and try again, or', true); }
   });
   $('.lc-contact').addEventListener('submit', async (e) => {
     e.preventDefault(); err.textContent = '';
     const inp = $('.lc-contact input'), c = inp.value.trim(); if (!chat || c.length < 6) { err.textContent = 'Please type a WhatsApp number or email.'; return; }
     try { await rpc('chat_send', { p_id: chat.id, p_token: chat.token, p_text: '📞 You can also reach me at: ' + c, p_contact: c }); chat.contact = true; store.set(chat); inp.value = ''; view(); await poll(); }
-    catch (x) { err.textContent = 'Not saved. Try again.'; }
+    catch (x) { fail('Not saved. Try again, or', true); }
   });
   $('.lc-new').addEventListener('click', () => { chat = null; seen = []; cursor = 0; store.set(null); log.textContent = ''; view(); msgIn.focus(); });
 

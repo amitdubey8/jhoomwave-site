@@ -135,3 +135,43 @@ video,audio{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
 .jw-skip{background:none;color:#B3A6CC}.jw-next{background:linear-gradient(100deg,#7B2FF7,#FF2E88);color:#fff}
 @keyframes jwf{from{opacity:0}}@keyframes jwu{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.jw-pop,.jw-pop-card,.jw-tour{animation:none;transition:none}}
+
+/* Phones: Jhoomi guide and live chat open as a full-height sheet (100dvh, follows the on-screen keyboard via --jw-vvh),
+   above the tab bar and consent banner, with the close button and the message box always on screen. */
+@media (max-width:760px){
+  .jh.open{z-index:90}
+  .jh.open .jh-btn,.jh.open .jh-bub{display:none}
+  .jh-pan,.lc{position:fixed;left:0;right:0;top:0;bottom:auto;width:auto;max-width:none;
+    height:100vh;height:var(--jw-vvh,100dvh);max-height:none;border-radius:0;border:0;box-sizing:border-box;
+    padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  .jh-pan{display:flex;flex-direction:column}
+  .jh-pan[hidden]{display:none}
+  .jh-pan .jh-msg{flex:none}
+  .jh-pan .jh-qs{flex:none}
+  .jh-pan .jh-ask{position:sticky;bottom:0;margin-top:auto;padding-top:10px;background:#160A27}
+  .jh-x,.jh-x2,.lc-x{width:44px;height:44px}
+  .jh-x2{top:-6px;right:-8px}.lc-x{top:-8px;right:-8px}
+  .jh-langs button,.jh-qs button{min-height:44px;font-size:14px}
+  .jh-note,.lc-note{font-size:12.5px}
+  .lc-contact input,.lc-contact button{height:44px}
+  .lc-solo:has(.lc:not([hidden])){z-index:90}
+  .lc-solo:has(.lc:not([hidden])) .lc-fab{display:none}
+}
+.lc-err a{color:#FF8AC2;font-weight:700}
+
+/* Phones: bigger tap targets for main controls (44px) and readable small labels (>=12px). Layout and design unchanged. */
+@media (max-width:760px){
+  .chips .chip,.chips>a{min-height:44px;display:inline-flex;align-items:center}
+  .vc .fs{width:44px;height:44px}
+  body .jwp button{width:40px;height:40px}body .jwp button.pp{width:44px;height:44px}body .jwp .x{width:36px;height:40px}
+  footer .wrap>a{display:inline-block;padding:12px 2px;margin:-12px 0}
+  .mo .k,.st .age,.tg,.tag,.new,.vc .dur,.tbl th,.soon{font-size:12px!important}
+}
+
+/* Phones: the mini music player sits ABOVE the bottom tab bar (it used to cover it), Jhoomi moves up with it */
+@media (max-width:760px){
+  body:has(.tb) .jwp{bottom:calc(63px + env(safe-area-inset-bottom,0px))}
+  body:has(.tb) .jwp:not(.on){transform:translateY(calc(100% + 100px))}
+  body.jwp-pad:has(.tb){padding-bottom:calc(66px + 80px + env(safe-area-inset-bottom,0px))}
+  body.jwp-pad .jh{bottom:calc(76px + 76px + env(safe-area-inset-bottom,0px))}
+}

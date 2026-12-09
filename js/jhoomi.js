@@ -12,6 +12,8 @@
   document.addEventListener('dragstart', e => { if (e.target.closest('video,audio,img')) e.preventDefault(); });
 
   if (document.body.dataset.nojhoomi !== undefined) return;
+  /* phones: keep the chat sheet exactly as tall as the visible screen, so the on-screen keyboard never hides the message box */
+  if (!window.__jwvv && window.visualViewport) { window.__jwvv = 1; const vv = visualViewport, fit = () => document.documentElement.style.setProperty('--jw-vvh', Math.round(vv.height) + 'px'); vv.addEventListener('resize', fit); fit(); }
   const L = {
     hi: { n: 'हिंदी', hello: 'Namaste! Main Jhoomi hoon, JHOOMWAVE ki aawaz. Yahan aapke naam ka gaana banta hai. Kuch bhi poochiye!', a: 'hi' },
     en: { n: 'English', hello: "Hi! I'm Jhoomi, the voice of JHOOMWAVE. We make songs with your name in them. Ask me anything!", a: 'en' },

@@ -40,7 +40,8 @@ window.jwWireForm = function (cfg) {
     send.disabled = true; note.textContent = 'Sending…';
     const r = await window.jwSendEnquiry(Object.assign(cfg.collect(), { contact: c, consent: true, trap: document.getElementById(cfg.form + '-web').value }));
     send.disabled = r.ok; /* sent once: no double sends */
-    note.textContent = r.ok ? 'Sent ✓ We reply within a day on WhatsApp or email.' : 'Could not send right now. Copy the message and DM @jhoomwave instead.';
+    note.textContent = r.ok ? 'Sent ✓ We reply within a day on WhatsApp or email.' : 'Could not send right now. Copy the message and ';
+    if (!r.ok) { const a = document.createElement('a'); a.href = 'https://www.instagram.com/jhoomwave/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'DM @jhoomwave on Instagram'; note.append(a, ' instead.'); }
     if (r.ok) send.textContent = 'Sent ✓';
     try { window.gtag && gtag('event', 'enquiry_sent', { form: cfg.form, ok: r.ok }); } catch (x) {}
   });

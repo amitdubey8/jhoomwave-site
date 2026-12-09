@@ -198,13 +198,13 @@ body:not(.is-empty) .hello{display:none}
 /* SIMPLE MODE (default): orb, one status line, four big buttons. Everything technical lives behind "Pro". */
 body.simple .pro-only{display:none!important}
 body:not(.simple) .simple-only{display:none!important}
-.modelink{background:none;border:0;color:var(--vt);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;padding:8px 6px;white-space:nowrap}
+.modelink{background:none;border:0;color:var(--vt);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;padding:8px 6px;white-space:nowrap;min-height:44px;min-width:44px}
 .helper{position:relative;max-width:560px;margin:4px auto 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 40px 10px 10px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .helper li{list-style:none;display:flex;align-items:center;gap:7px;font:600 13px/1.2 var(--body);color:var(--mute);min-width:0}
 .helper li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--display);background:var(--panel-2);border:1px solid var(--line);color:var(--mute)}
 .helper li.on{color:var(--ink)}.helper li.on b{background:var(--deep);border-color:transparent;color:#fff}
 .helper li.done b{background:#0d3a27;border-color:transparent;color:var(--ok)}
-.helper .x{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--mute);font:600 16px var(--body)}
+.helper .x{position:absolute;top:50%;right:2px;transform:translateY(-50%);width:40px;height:44px;border-radius:50%;border:0;background:none;color:var(--mute);font:600 16px var(--body)}
 .hello .demo{display:block;margin:12px auto 0;height:48px;padding:0 22px;font-size:15px}
 .hello .demo[disabled]{opacity:.6;cursor:wait}
 .status{width:100%;max-width:560px;margin:10px auto 0;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font:600 16px/1.4 var(--body);text-align:center;overflow-wrap:anywhere}
