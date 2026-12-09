@@ -1,0 +1,24 @@
+/* JHOOMWAVE Office — Week 1 sections (Credits, Ledger, Daily Brief). Uses the tokens from app.css. */
+.w1card{margin:12px 0}
+.w1card .hd .btn2{margin-left:auto}
+.w1banner{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgb(255 90 110/.16);border:1px solid var(--bad);color:#FFD7DD;font-weight:600}
+.w1big{font-family:var(--d);font-weight:800;font-size:clamp(34px,8vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.w1big small{font-size:15px;font-weight:500;color:var(--mute)}
+.w1big.bad{color:var(--bad)}
+.kchip.bad{border-color:var(--bad);background:rgb(255 90 110/.12)}
+.w1help{margin:8px 0}
+.w1help summary{cursor:pointer;color:var(--mute);font-size:13.5px}
+.w1help ol,.w1help ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.w1md{font-size:15px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+.w1md h2,.w1md h3,.w1md h4{margin:14px 0 4px;font-family:var(--d)}
+.w1md h2{font-size:20px}.w1md h3{font-size:17px}.w1md h4{font-size:15px}
+.w1md p{margin:6px 0}.w1md ul,.w1md ol{margin:6px 0;padding-left:22px}
+.w1md pre{background:var(--night-3);padding:10px;border-radius:10px;overflow-x:auto;font-size:13px}
+.w1md pre code{background:none;padding:0}
+.w1md a{color:var(--sky)}
+.w1md .tw{margin:8px 0}
+.w1sum{margin:0;padding:10px 12px;border-left:3px solid var(--pink);background:var(--night-3);border-radius:8px}
+.w1brief{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.w1hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.w1hist button[aria-current="true"]{font-weight:700;color:var(--ink)}
+@media (min-width:900px){.w1brief{grid-template-columns:minmax(0,1fr) 280px}.w1brief aside h2{margin-top:12px}}

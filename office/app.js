@@ -134,6 +134,9 @@
     vault: { label: '🗄️ Vault', roles: ['owner'], render: pageVault },
     council: { label: '🎼 Song Council', roles: ['owner'], render: pageCouncil },
   };
+  // extra sections from separate files (office-week1.js sets window.JW_EXT.routes = {key: {label, roles, render(page, api)}})
+  const EXT_API = { sb, h, toast, fail, fmtDate, inr, table, rerender: () => route() };
+  for (const [k, r] of Object.entries((window.JW_EXT && window.JW_EXT.routes) || {})) if (!ROUTES[k]) ROUTES[k] = { label: r.label, roles: r.roles, render: (page) => r.render(page, EXT_API) };
   const allowed = (r) => ME && ROUTES[r] && ROUTES[r].roles.includes(ME.role);
   function buildNav() {
     const nav = $('nav'); nav.replaceChildren();
