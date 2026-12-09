@@ -509,3 +509,29 @@ body[data-theme="neon80s"] .ava{border:3px solid #000}
 .vmedia audio,.vmedia video,.vmedia img{width:100%;max-height:420px;border-radius:12px;background:#000}
 .vhelp ul{margin:6px 0;padding-left:18px}
 @media (max-width:760px){.vfilters{grid-template-columns:1fr 1fr}.vfilters input{grid-column:1/-1}.vgrid{grid-template-columns:1fr}.vst{margin-left:0}}
+/* ---------------------------------------------------------------- Song Council (owner) */
+.pchip{font-size:12px;padding:3px 10px}
+.cview{display:flex;flex-direction:column;gap:14px}
+.csteps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:4px 0 0;padding:0;font-size:12px}
+.csteps li{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mute)}
+.csteps li.done{color:var(--ok);border-color:currentColor}
+.csteps li.now{color:var(--night);background:var(--ink);font-weight:700}
+.cround h2{margin:6px 0 10px;font-size:18px}.cround h3{margin:14px 0 8px;font-size:15px}
+.ccgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;align-items:start}
+.ccard{background:var(--night-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
+.ccard.win{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.ctitle{font-size:17px;font-weight:700}
+.dev{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",var(--f)}
+.chook{background:var(--night-3);border-radius:12px;padding:8px 10px}
+.chook .dev{font-size:18px;font-weight:700}
+.clyr{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;padding-right:4px}
+.clyr p{margin:0;line-height:1.45}
+.crev{border-top:1px solid var(--line);padding-top:8px}
+.crev ul{margin:4px 0;padding-left:18px}
+.cbad{color:var(--bad)} .cwarn{color:var(--warn)}
+.cdec h2{margin:0;font-size:18px}
+.clyrics,.cjson{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--night);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;max-height:420px;overflow:auto}
+.clyrics{font-family:"Noto Sans Devanagari","Nirmala UI","Mangal",var(--f);font-size:15px}
+.crole{border-top:1px solid var(--line);padding:8px 0}
+.crole summary{cursor:pointer}
+.crole textarea{font-family:var(--mono);font-size:13px}

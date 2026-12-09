@@ -132,6 +132,7 @@
     team: { label: '👥 Team', roles: ['owner'], render: pageTeam },
     audit: { label: '🧾 Audit', roles: ['owner'], render: pageAudit },
     vault: { label: '🗄️ Vault', roles: ['owner'], render: pageVault },
+    council: { label: '🎼 Song Council', roles: ['owner'], render: pageCouncil },
   };
   const allowed = (r) => ME && ROUTES[r] && ROUTES[r].roles.includes(ME.role);
   function buildNav() {
@@ -974,6 +975,272 @@
         opts('rights', 'Rights', Object.keys(RIGHTS), (v) => RIGHTS[v][0]), opts('status', 'Status', VST)),
       count, list);
     apply();
+  }
+
+  // ---------------------------------------------------------------- Song Council (owner): AI experts write, review and score songs; the founder decides
+  // Keys never touch the browser: the edge function 'song-council' holds them as secrets. This page reads council_* tables
+  // (owner-only RLS) and calls the function for status / start / step / approve / reject.
+  const PROV = { anthropic: 'Claude', openai: 'GPT', gemini: 'Gemini' };
+  const CRUB = [['lyrics', 'Lyrics', 15], ['emotion', 'Emotion', 15], ['melody_hook', 'Melody / hook', 20], ['vocal_pronunciation', 'Vocal & uchcharan', 10], ['composition_arrangement', 'Composition', 10],
+    ['rhythm_percussion', 'Rhythm', 10], ['progression_climax', 'Climax', 5], ['production', 'Production', 10], ['replay', 'Replay', 5]];
+  const CSTAGE = [['trend', 'Trend'], ['propose', 'Proposals'], ['compose', 'Melody'], ['review', 'Reviews'], ['revise', 'Revision'], ['decide', 'Decision'], ['done', 'Done']];
+  const CST = { running: ['⏳ Chal raha hai', 'waiting'], awaiting_approval: ['🟡 Founder approval baaki', 'waiting'], no_winner: ['⛔ Koi pass nahi hua', 'blocked'], approved: ['✅ Approved', 'working'],
+    rejected: ['✕ Rejected', 'blocked'], stopped: ['⏹ Roka gaya', 'planned'], stopped_budget: ['💸 Budget cap pe ruka', 'blocked'], failed: ['⚠️ Fail', 'blocked'] };
+  const CATS = ['sufi', 'party', 'romantic', 'birthday', 'newyear', 'friendship', 'wedding', 'kids', 'other'];
+  const usd = (n) => '$' + Number(n || 0).toFixed(Number(n || 0) < 1 ? 3 : 2);
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  let councilBusy = false;
+  async function council(action, extra) {
+    try {
+      const { data, error } = await sb.functions.invoke('song-council', { body: Object.assign({ action }, extra || {}) });
+      if (error) { let msg = error.message || 'error'; try { const j = await error.context.json(); msg = j.error || msg; } catch (e) {} return { ok: false, error: msg }; }
+      return data || { ok: false, error: 'Server ne jawab nahi diya.' };
+    } catch (e) { return { ok: false, error: 'Song Council server tak nahi pahunch paaye.' }; }
+  }
+  async function councilDrive(runId) {
+    if (councilBusy) return; councilBusy = true;
+    try {
+      for (let i = 0; i < 24; i++) {
+        const r = await council('step', { run_id: runId });
+        if (!r.ok) { toast(r.error || 'Step fail hua.'); break; }
+        if (r.busy) { await pause(5000); continue; }
+        if (location.hash === '#council') rerender();
+        if ((r.status && r.status !== 'running') || r.stage === 'done' || r.status == null && r.stage == null) break;
+      }
+    } finally { councilBusy = false; if (location.hash === '#council') rerender(); }
+  }
+  const lineList = (sections) => h('div', { class: 'clyr' }, (sections || []).map((s) => h('div', {}, h('div', { class: 'small mut' }, '[' + (s.name || '') + ']'),
+    (s.lines || []).map((l) => h('p', {}, h('span', { class: 'dev' }, l.dev || ''), l.roman ? h('span', { class: 'small mut' }, ' · ' + l.roman) : null,
+      l.syllables ? h('span', { class: 'small mut' }, ' · ' + l.syllables + ' syl') : null)))));
+
+  async function pageCouncil(page) {
+    const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
+    const [st, runsQ, rolesQ, budQ, monthQ] = await Promise.all([
+      council('status'),
+      sb.from('council_runs').select('*').order('created_at', { ascending: false }).limit(20),
+      sb.from('council_roles').select('*').order('sort'),
+      sb.from('council_budget').select('*').maybeSingle(),
+      sb.from('council_calls').select('cost_usd,at').gte('at', monthStart).limit(5000),
+    ]);
+    if (runsQ.error) throw runsQ.error;
+    const runs = runsQ.data || [], roles = rolesQ.data || [], bud = budQ.data || {};
+    const inrRate = Number(bud.usd_to_inr || (st.ok && st.usd_to_inr) || 88);
+    const inrOf = (n) => '₹' + Math.round(Number(n || 0) * inrRate).toLocaleString('en-IN');
+    const monthUsd = (monthQ.data || []).reduce((t, r) => t + Number(r.cost_usd || 0), 0);
+    const prov = (st.ok && st.providers) || {};
+    const roleName = (id) => (roles.find((r) => r.id === id) || {}).name || id;
+
+    // provider chips (never a key: only connected / not connected)
+    const chip = (label, on, sub) => h('span', { class: 'chip pchip ' + (on ? 'working' : 'planned'), title: sub }, (on ? '✅ ' : '⚪ ') + label + (on ? ' connected' : ' not connected'));
+    const chips = h('div', { class: 'chips2' }, ['anthropic', 'openai', 'gemini'].map((p) => chip(PROV[p], !!(prov[p] && prov[p].connected), prov[p] ? prov[p].secret_name : '')),
+      chip('ElevenLabs', !!(st.ok && st.elevenlabs && st.elevenlabs.connected), 'ELEVENLABS_API_KEY'));
+    const serverNote = st.ok ? null : h('p', { class: 'msg' }, 'Song Council server se status nahi mila: ' + (st.error || '') + ' (keys ki jaankari ke bina sab "not connected" dikh raha hai).');
+    const stat = (v, l) => h('div', { class: 'kchip' }, h('div', {}, h('div', { class: 'v' }, String(v)), h('div', { class: 'l' }, l)));
+    const spend = h('div', { class: 'chips2' },
+      stat(usd(monthUsd) + ' · ' + inrOf(monthUsd), 'Is mahine kharch (LLM)'), stat(usd(bud.monthly_usd_cap), 'Mahine ka cap'), stat(usd(bud.per_run_usd_cap) + ' · ' + inrOf(bud.per_run_usd_cap), 'Ek run ka max'));
+    const keysHelp = h('details', { class: 'more vhelp' }, h('summary', {}, '🔑 Keys kaise jodein (founder, 5 min)'), h('ol', { class: 'small' },
+      h('li', {}, 'supabase.com → apna project "jhoomwave" kholiye → left menu mein "Edge Functions" → upar "Secrets" tab.'),
+      h('li', {}, '"Add new secret" dabaiye. Name bilkul aisa likhiye: ANTHROPIC_API_KEY (Claude), OPENAI_API_KEY (GPT), GEMINI_API_KEY (Gemini). Value mein us company ki key paste kijiye → Save.'),
+      h('li', {}, 'Key kahan se: Claude → console.anthropic.com → API Keys · GPT → platform.openai.com → API keys · Gemini → aistudio.google.com → Get API key. Har jagah billing/limit aap khud set karein.'),
+      h('li', {}, 'Key kabhi chat, WhatsApp, email ya is page mein paste mat kijiye. Sirf Supabase Secrets mein.'),
+      h('li', {}, 'Wapas yahan aaiye aur page reload kijiye: chip "✅ connected" ho jaayega. Jis company ki key nahi, woh expert skip hota hai (ya doosre connected model par chalta hai, card par likha aata hai).'),
+      h('li', {}, 'ElevenLabs (ELEVENLABS_API_KEY) baad mein: abhi Approve button band hai aur gaana generate karna wired nahi hai.')));
+
+    // new brief
+    const f = h('form', { class: 'fgrid', novalidate: true });
+    const fld = (id, label, el) => h('div', { class: el.tagName === 'TEXTAREA' ? 'full' : '' }, h('label', { for: id }, label), el);
+    const inTitle = h('input', { id: 'cb-title', maxlength: 120, placeholder: 'jaise: मैं तू हो गया / New Year ka evergreen gaana', required: true });
+    const inCat = h('select', { id: 'cb-cat' }, CATS.map((c) => h('option', { value: c }, c)));
+    const inStudio = h('select', { id: 'cb-studio' }, [['moments', 'Moments (celebration)'], ['flagship', 'Flagship (timeless)'], ['experience', 'Experience']].map(([v, l]) => h('option', { value: v }, l)));
+    const inLang = h('input', { id: 'cb-lang', maxlength: 60, value: 'Hindi-Urdu' });
+    const inLen = h('input', { id: 'cb-len', type: 'number', min: 20, max: 240, value: 60 });
+    const inMood = h('textarea', { id: 'cb-mood', maxlength: 300, placeholder: 'Mood / feeling: jaise "joyful surrender, crowd chilla ke gaaye"' });
+    const inRef = h('textarea', { id: 'cb-ref', maxlength: 800, placeholder: 'Reference sirf PATTERN se: "taali + dholak, 100 BPM, call-and-response hook". Kisi gaane ya singer ka naam NAHI.' });
+    const startBtn = h('button', { class: 'btn', type: 'submit', disabled: !(st.ok && st.can_start) }, '🎼 Council bithao');
+    const fmsg = h('p', { class: 'msg', role: 'status' }, st.ok && !st.can_start ? 'Abhi koi lyricist key connected nahi — upar "Keys kaise jodein" dekhiye. Bina key ke koi call nahi hota, kuch kharch nahi hota.' : '');
+    f.append(fld('cb-title', 'Title idea *', inTitle), fld('cb-cat', 'Category', inCat), fld('cb-studio', 'Studio', inStudio), fld('cb-lang', 'Language', inLang), fld('cb-len', 'Length (second)', inLen),
+      fld('cb-mood', 'Mood', inMood), fld('cb-ref', 'References (pattern only)', inRef), h('div', { class: 'full' }, startBtn, fmsg));
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const brief = { title_idea: inTitle.value.trim(), category: inCat.value, studio: inStudio.value, language: inLang.value.trim(), length_s: Number(inLen.value), mood: inMood.value.trim(), references_pattern: inRef.value.trim() };
+      if (brief.title_idea.length < 2) { fmsg.textContent = 'Title idea likhiye.'; return; }
+      if (!confirm(`Council shuru karein? Is run ka max LLM kharcha ${usd(bud.per_run_usd_cap)} (~${inrOf(bud.per_run_usd_cap)}). Gaana (audio) nahi banega — sirf lyrics, reviews aur plan.`)) return;
+      startBtn.disabled = true; fmsg.textContent = 'Shuru ho raha hai…';
+      const r = await council('start', { brief });
+      if (!r.ok) { fmsg.textContent = r.error || 'Shuru nahi hua.'; startBtn.disabled = false; return; }
+      try { sessionStorage.setItem('jw_council_run', r.run_id); } catch (er) {}
+      toast('Council baith gayi — har stage ek-ek karke chalega.');
+      councilDrive(r.run_id);
+    });
+    const briefBox = h('details', { class: 'add', open: !runs.length }, h('summary', {}, '➕ Naya song brief'), f);
+
+    // run picker + run view
+    let sel = null; try { sel = sessionStorage.getItem('jw_council_run'); } catch (e) {}
+    const run = runs.find((r) => r.id === sel) || runs[0] || null;
+    const picker = runs.length ? h('select', { 'aria-label': 'Council run' }, runs.map((r) => h('option', { value: r.id, selected: run && r.id === run.id },
+      fmtDate(r.created_at) + ' · ' + ((r.brief && r.brief.title_idea) || '') + ' · ' + ((CST[r.status] || [r.status])[0])))) : null;
+    if (picker) picker.addEventListener('change', () => { try { sessionStorage.setItem('jw_council_run', picker.value); } catch (e) {} rerender(); });
+    const runBox = h('div', { class: 'cview' });
+    if (run) await councilRun(runBox, run, st, bud, roleName, inrOf);
+    else runBox.append(h('p', { class: 'empty' }, 'Abhi tak koi council run nahi. Keys jodiye, phir upar brief bhariye.'));
+
+    // settings: roles + caps (owner may edit these; RLS allows only these columns)
+    const roleEd = roles.map((r) => {
+      const ps = h('select', { 'aria-label': 'Provider for ' + r.name }, Object.keys(PROV).map((p) => h('option', { value: p, selected: p === r.provider }, PROV[p])));
+      const md = h('input', { value: r.model, maxlength: 60, 'aria-label': 'Model for ' + r.name });
+      const ac = h('input', { type: 'checkbox', checked: r.active });
+      const tx = h('textarea', { maxlength: 20000, rows: 8, 'aria-label': 'Prompt for ' + r.name }); tx.value = r.system_prompt || '';
+      const sv = h('button', { class: 'btn2', type: 'button', onclick: async () => {
+        if (!/^[a-z0-9][a-z0-9._-]{1,60}$/.test(md.value.trim())) return toast('Model id galat lag raha hai.');
+        await save('council_roles', r.id, { provider: ps.value, model: md.value.trim(), active: ac.checked, system_prompt: tx.value });
+      } }, '💾 Save');
+      return h('details', { class: 'crole' }, h('summary', {}, r.name, ' ', h('span', { class: 'small mut' }, '· ' + PROV[r.provider] + ' ' + r.model + (r.active ? '' : ' · off') + (r.rubric_items && r.rubric_items.length ? ' · scores: ' + r.rubric_items.join(', ') : ''))),
+        h('div', { class: 'fgrid' }, h('div', {}, h('label', {}, 'Provider'), ps), h('div', {}, h('label', {}, 'Model'), md), h('div', {}, h('label', {}, h('span', {}, ac, ' Active'))),
+          h('div', { class: 'full' }, h('label', {}, 'System prompt (editable)'), tx), h('div', { class: 'full' }, sv)));
+    });
+    const bnum = (k, label, step) => { const i = h('input', { type: 'number', step: step || '1', value: bud[k] == null ? '' : bud[k], 'data-k': k }); return h('div', {}, h('label', {}, label), i); };
+    const elOn = h('input', { type: 'checkbox', checked: !!bud.elevenlabs_enabled });
+    const budForm = h('div', { class: 'fgrid' }, bnum('per_run_usd_cap', 'Ek run ka cap ($)', '0.5'), bnum('monthly_usd_cap', 'Mahine ka cap ($)', '1'), bnum('usd_to_inr', '$1 = ₹ (andaza)', '0.5'),
+      bnum('max_revision_rounds', 'Revision rounds (max 2)'), bnum('target_score', 'Target score (paper)'), bnum('elevenlabs_max_credits_per_take', 'ElevenLabs credits cap / take'),
+      h('div', {}, h('label', {}, h('span', {}, elOn, ' ElevenLabs Approve ON (key bhi chahiye)'))),
+      h('div', { class: 'full' }, h('button', { class: 'btn2', type: 'button', onclick: async () => {
+        const p = {}; budForm.querySelectorAll('input[data-k]').forEach((i) => { if (i.value !== '') p[i.getAttribute('data-k')] = Number(i.value); });
+        p.elevenlabs_enabled = elOn.checked;
+        if (p.max_revision_rounds > 2) return toast('Revision rounds max 2.');
+        if (await save('council_budget', 'default', p)) rerender();
+      } }, '💾 Caps save')));
+
+    page.replaceChildren(
+      h('div', { class: 'sech' }, h('h1', {}, '🎼 Song Council'), h('small', {}, 'Lyricist se composer tak AI experts likhte, review karte, score dete hain · faisla aapka · kaan final judge')),
+      chips, serverNote, keysHelp, spend, briefBox,
+      h('div', { class: 'sech' }, h('h2', {}, 'Runs'), picker), runBox,
+      h('details', { class: 'more vhelp' }, h('summary', {}, '⚙️ Experts ke prompts / models aur caps'),
+        h('p', { class: 'small mut' }, 'Har expert ka prompt yahan badal sakte hain. Alag experts alag company ke model par = alag rai. Critic blind hai: use pata nahi kisne likha.'), roleEd,
+        h('h3', {}, 'Caps'), budForm),
+      h('p', { class: 'small mut' }, 'Sab score AI judgement hai (paper par, audio nahi). Asli faisla: aapke kaan + real blind test. Koi listener data banaya nahi jaata.'));
+  }
+
+  async function councilRun(box, run, st, bud, roleName, inrOf) {
+    const [mq, dq, cq] = await Promise.all([
+      sb.from('council_messages').select('*').eq('run_id', run.id).order('id').limit(500),
+      sb.from('council_decisions').select('*').eq('run_id', run.id).maybeSingle(),
+      sb.from('council_calls').select('*').eq('run_id', run.id).order('id').limit(500),
+    ]);
+    const msgs = mq.data || [], dec = dq.data, calls = cq.data || [];
+    const [stl, stc] = CST[run.status] || [run.status, 'planned'];
+    const stageIdx = CSTAGE.findIndex((s) => s[0] === run.stage);
+    const revealed = run.stage === 'done' || run.status !== 'running';
+    const labels = run.labels || {};
+    const pv = (m) => (m.provider ? PROV[m.provider] + ' · ' + (m.model || '') : '') + (m.fallback ? ' (fallback: apni key nahi thi)' : '');
+    const head = h('div', { class: 'card' },
+      h('div', { class: 'vhd' }, h('b', { class: 'vt' }, (run.brief && run.brief.title_idea) || 'Run'), h('span', { class: 'chip ' + stc }, stl)),
+      h('div', { class: 'small mut' }, [run.brief && run.brief.category, run.brief && run.brief.studio, run.brief && run.brief.length_s ? run.brief.length_s + ' s' : '', 'round ' + run.round,
+        'kharch ' + usd(run.spent_usd) + ' (' + inrOf(run.spent_usd) + ') / cap ' + usd(run.cap_usd)].filter(Boolean).join(' · ')),
+      h('ol', { class: 'csteps' }, CSTAGE.map((s, i) => h('li', { class: i < stageIdx ? 'done' : i === stageIdx ? 'now' : '' }, s[1]))),
+      run.error ? h('p', { class: 'msg' }, run.error) : null,
+      run.status === 'running' ? h('div', { class: 'vact' },
+        h('button', { class: 'btn2', type: 'button', disabled: councilBusy, onclick: () => councilDrive(run.id) }, councilBusy ? '⏳ Chal raha…' : '▶ Aage badhao'),
+        h('button', { class: 'btn2', type: 'button', onclick: async () => { const r = await council('stop', { run_id: run.id }); if (!r.ok) toast(r.error); rerender(); } }, '⏹ Roko')) : null);
+    const out = [head];
+
+    const trend = msgs.find((m) => m.stage === 'trend' && m.ok);
+    if (trend) {
+      const t = trend.content || {}, tg = t.targets || {};
+      out.push(h('details', { class: 'card' }, h('summary', {}, '📈 Trend Scout · ', h('span', { class: 'small mut' }, pv(trend))),
+        h('div', { class: 'small' }, Object.entries(tg).map(([k, v]) => h('div', {}, h('b', {}, k + ': '), Array.isArray(v) ? v.join(', ') : String(v)))),
+        t.our_angle ? h('p', { class: 'small' }, h('b', {}, 'Hamara angle: '), t.our_angle) : null, t.data_note ? h('p', { class: 'small mut' }, t.data_note) : null));
+    }
+
+    const rounds = [...new Set(msgs.filter((m) => m.stage === 'proposal').map((m) => m.round))].sort((a, b) => b - a);
+    for (const rd of rounds) {
+      const props = msgs.filter((m) => m.stage === 'proposal' && m.round === rd && m.ok);
+      const mel = msgs.filter((m) => m.stage === 'melody' && m.round === rd && m.ok);
+      const revs = msgs.filter((m) => m.stage === 'review' && m.round === rd);
+      const verdictM = msgs.filter((m) => m.stage === 'verdict' && m.round === rd).slice(-1)[0];
+      const v = verdictM && verdictM.content;
+      const sec = h('section', { class: 'cround' }, h('h2', {}, 'Round ' + rd + (rd > 1 ? ' (revision)' : '')));
+      // candidates side by side
+      sec.append(h('div', { class: 'ccgrid' }, props.sort((a, b) => (a.candidate < b.candidate ? -1 : 1)).map((p) => {
+        const c = p.content || {}, mm = (mel.find((x) => x.candidate === p.candidate) || {}).content || {};
+        const warn = v && v.diction_warnings && v.diction_warnings[p.candidate];
+        const win = v && v.winner === p.candidate;
+        return h('article', { class: 'ccard' + (win ? ' win' : '') },
+          h('div', { class: 'vhd' }, h('b', {}, 'Candidate ' + p.candidate), win ? h('span', { class: 'chip working' }, '🏆 Aage') : null),
+          revealed ? h('div', { class: 'small mut' }, 'Likha: ' + roleName(labels[p.candidate] || p.role_id) + (p.provider ? ' · ' + pv(p) : '') + (c.carried_forward ? ' · (bina badlav aage)' : '')) : h('div', { class: 'small mut' }, 'Likhne wala abhi chhupa hai (blind review)'),
+          h('div', { class: 'ctitle' }, h('span', { class: 'dev' }, c.title || ''), c.title_roman ? h('span', { class: 'small mut' }, ' · ' + c.title_roman) : null),
+          c.central_idea ? h('p', { class: 'small' }, c.central_idea) : null,
+          c.hook ? h('div', { class: 'chook' }, h('div', { class: 'dev' }, c.hook.dev || ''), h('div', { class: 'small mut' }, [c.hook.roman, c.hook.syllables ? c.hook.syllables + ' syl' : '', c.hook.beat_map].filter(Boolean).join(' · '))) : null,
+          lineList(c.sections),
+          mm.bpm || mm.meter_or_taal ? h('div', { class: 'small' }, h('b', {}, '🎵 Melody: '), [mm.meter_or_taal, mm.bpm ? mm.bpm + ' BPM' : '', mm.key_or_raag, mm.hook_contour_sargam].filter(Boolean).join(' · ')) : null,
+          mm.climax_plan ? h('div', { class: 'small mut' }, 'Climax: ' + mm.climax_plan) : null,
+          warn && warn.length ? h('div', { class: 'small cwarn' }, '⚠️ Diction risk (Tujh-sa lesson): ' + warn.join('; ')) : null,
+          Array.isArray(c.changes) && c.changes.length ? h('details', { class: 'small' }, h('summary', {}, c.changes.length + ' badlav'), h('ul', {}, c.changes.map((x) => h('li', {}, (x.old || '') + ' → ' + (x.new || '') + (x.why ? ' (' + x.why + ')' : ''))))) : null);
+      })));
+      // reviews side by side
+      if (revs.length) sec.append(h('h3', {}, 'Reviews'), h('div', { class: 'ccgrid' }, revs.map((m) => {
+        const rs = (m.content && m.content.reviews) || [];
+        return h('article', { class: 'ccard' }, h('div', { class: 'vhd' }, h('b', {}, roleName(m.role_id)), h('span', { class: 'small mut' }, pv(m))),
+          !m.ok ? h('p', { class: 'msg' }, 'Jawab nahi aaya: ' + ((m.content && m.content.error) || '')) : null,
+          rs.map((x) => h('div', { class: 'crev' }, h('b', {}, 'Candidate ' + x.candidate),
+            h('div', { class: 'small' }, Object.entries(x.scores || {}).map(([k, val]) => k + ' ' + val).join(' · ')),
+            (x.hard_reject || []).filter((f) => f && f.code).map((f) => h('div', { class: 'small cbad' }, '⛔ ' + f.code + ': ' + (f.reason || ''))),
+            (x.line_fixes || []).length ? h('ul', { class: 'small' }, x.line_fixes.slice(0, 6).map((lf) => h('li', {}, h('span', { class: 'dev' }, lf.line || ''), ' — ' + (lf.problem || '') + (lf.fix ? ' → ' : ''), lf.fix ? h('span', { class: 'dev' }, lf.fix) : null))) : null,
+            x.summary ? h('p', { class: 'small mut' }, x.summary) : null)));
+      })));
+      // verdict table
+      if (v && v.candidates) {
+        const cs = v.candidates;
+        const cell = (c, k) => { const it = c.items[k] || {}; return it.median == null ? '—' : String(it.median) + (it.n > 1 ? ' (' + it.min + '–' + it.max + ')' : ''); };
+        sec.append(h('h3', {}, 'Verdict (median, hard reject = block)'),
+          table([{ t: 'Item', v: (r) => r.l }, ...cs.map((c) => ({ t: 'Cand. ' + c.candidate + (v.winner === c.candidate ? ' 🏆' : ''), v: (r) => r.f(c) }))], [
+            ...CRUB.map(([k, l, mx]) => ({ l: l + ' /' + mx, f: (c) => cell(c, k) })),
+            { l: 'Total /100', f: (c) => h('b', {}, String(c.total)) },
+            { l: 'Hard reject', f: (c) => (c.hard_rejects.length ? h('span', { class: 'cbad' }, c.hard_rejects.map((x) => x.code + ' (' + roleName(x.reviewer) + ')').join(', ')) : 'none') },
+          ], ''),
+          h('p', { class: 'small' }, v.note || ''),
+          (v.disagreements || []).length ? h('details', { class: 'small' }, h('summary', {}, '⚖️ ' + v.disagreements.length + ' disagreements (experts alag soch rahe)'),
+            h('ul', {}, v.disagreements.map((d) => h('li', {}, 'Candidate ' + d.candidate + ' · ' + (d.item === 'hard_reject'
+              ? 'hard reject: ' + d.flagged_by.map(roleName).join(', ') + ' ne block kiya; ' + d.not_flagged_by.map(roleName).join(', ') + ' ne nahi'
+              : d.item + ': ' + Object.entries(d.by).map(([rv, val]) => roleName(rv) + ' ' + val).join(' vs ')))))) : null);
+      }
+      out.push(sec);
+    }
+
+    if (dec) {
+      const okToApprove = !!(st.ok && st.approve_ready && dec.plan_ok && dec.status === 'awaiting_approval' && Number(dec.est_credits_high) <= Number(bud.elevenlabs_max_credits_per_take));
+      const why = !st.ok ? 'server status nahi mila' : !(st.elevenlabs && st.elevenlabs.connected) ? 'ELEVENLABS_API_KEY secret abhi nahi juda'
+        : !bud.elevenlabs_enabled ? 'Caps mein "ElevenLabs Approve ON" band hai' : !dec.plan_ok ? 'plan mein galti hai (neeche dekhiye)'
+        : Number(dec.est_credits_high) > Number(bud.elevenlabs_max_credits_per_take) ? 'credits cap se zyada' : dec.status !== 'awaiting_approval' ? 'faisla ho chuka' : '';
+      const ctl = dec.controller || {}, voc = dec.vocal || {};
+      out.push(h('section', { class: 'card cdec' },
+        h('div', { class: 'vhd' }, h('h2', {}, '📜 Decision record'), h('span', { class: 'chip ' + (dec.status === 'approved' ? 'working' : dec.status === 'awaiting_approval' ? 'waiting' : 'blocked') }, dec.status.replace('_', ' '))),
+        dec.chosen_candidate ? h('p', {}, 'Chuna: Candidate ' + dec.chosen_candidate + (dec.chosen_role ? ' (' + roleName(dec.chosen_role) + ')' : '') + ' — ', h('span', { class: 'dev' }, dec.title || '')) : h('p', { class: 'msg' }, 'Koi candidate pass nahi hua. Brief badal kar dobara chalaiye, ya founder khud chuniye.'),
+        dec.lyrics ? h('pre', { class: 'clyrics' }, dec.lyrics) : null,
+        dec.est_credits != null ? h('p', {}, h('b', {}, 'ElevenLabs andaza: '), '~' + Number(dec.est_credits).toLocaleString('en-IN') + ' credits (naya call shape ho to ' + Number(dec.est_credits_high).toLocaleString('en-IN') + ' tak). 1 take = 1 approval. Balance take se theek pehle check hoga.') : null,
+        ctl.approval_message_hinglish ? h('p', { class: 'small' }, h('b', {}, 'Production Controller: '), ctl.approval_message_hinglish) : null,
+        voc.voice_persona ? h('p', { class: 'small' }, h('b', {}, 'Vocal: '), voc.voice_persona) : null,
+        (dec.plan_errors || []).length ? h('div', { class: 'small cbad' }, 'Plan errors: ' + dec.plan_errors.join('; ')) : null,
+        dec.composition_plan ? h('details', { class: 'small' }, h('summary', {}, 'Composition plan JSON (music_v2_5)'), h('pre', { class: 'cjson' }, JSON.stringify(dec.composition_plan, null, 2))) : null,
+        h('div', { class: 'vact' },
+          h('button', { class: 'btn', type: 'button', disabled: !okToApprove, title: why, onclick: async () => {
+            if (!confirm('Sirf 1 take approve? (Abhi generation wired nahi hai — sirf approval log hoga.)')) return;
+            const r = await council('approve', { run_id: run.id }); toast(r.ok ? (r.note || 'Approved') : (r.error || 'Nahi hua')); rerender();
+          } }, '✅ Approve (1 take)'),
+          h('button', { class: 'btn2', type: 'button', disabled: dec.status !== 'awaiting_approval', onclick: async () => {
+            const note = prompt('Kyun reject? (chhota note, optional)') || '';
+            const r = await council('reject', { run_id: run.id, note }); toast(r.ok ? 'Rejected' : (r.error || 'Nahi hua')); rerender();
+          } }, '✕ Reject')),
+        why ? h('p', { class: 'small mut' }, 'Approve band hai: ' + why + '.') : null,
+        dec.founder_note ? h('p', { class: 'small' }, 'Founder note: ' + dec.founder_note) : null));
+    }
+
+    if (calls.length) {
+      const tot = calls.reduce((t, c) => t + Number(c.cost_usd || 0), 0);
+      out.push(h('details', { class: 'more vhelp' }, h('summary', {}, '🧾 ' + calls.length + ' LLM calls · ' + usd(tot) + ' (' + inrOf(tot) + ')'),
+        table([{ t: 'Expert', v: (c) => roleName(c.role_id) }, { t: 'Model', v: (c) => PROV[c.provider] + ' · ' + c.model }, { t: 'Tokens in/out', v: (c) => c.tokens_in + ' / ' + c.tokens_out },
+          { t: 'Cost', v: (c) => usd(c.cost_usd) }, { t: 'Time', v: (c) => (c.latency_ms / 1000).toFixed(1) + ' s' }, { t: 'OK', v: (c) => (c.ok ? '✅' : '⚠️ ' + (c.error || '')) }], calls, '')));
+    }
+    box.replaceChildren(...out);
   }
 
   // ---------------------------------------------------------------- start
