@@ -57,7 +57,7 @@ function ui(){
   const fresh=st&&Date.now()-last<3000, now=fresh?st.t+(Date.now()-last):Date.now(), tgt=fresh?st.target:MID, left=(tgt-now)/1000;
   const cel=(fresh&&st.celebrate)||(left<=0&&left>-60);
   $('hny').style.display=cel?'block':'none'; $('cd').classList.toggle('hide',cel); $('cdl').classList.toggle('hide',cel||left<=0);
-  if(!cel){ if(left>0&&left<=10.5){$('cd').classList.add('big');$('cd').textContent=Math.ceil(left)}
+  if(!cel){ if(left>0&&left<=10){$('cd').classList.add('big');$('cd').textContent=Math.ceil(left)}
     else{$('cd').classList.remove('big'); if(left>0){const s=Math.floor(left),h=Math.floor(s/3600);$('cd').textContent=(h?pad(h)+':':'')+pad(Math.floor(s%3600/60))+':'+pad(s%60)} else {$('cd').textContent='2027'; $('cdl').classList.add('hide')}}}
   if(fresh&&st.np){$('np').textContent=st.np.title;$('np2').textContent=st.np.bpm+' BPM'+(st.next?'  ·  AI mixing next: '+st.next:'')}
   else if(!fresh){$('np').textContent='JHOOM AI DJ';$('np2').textContent=''}
