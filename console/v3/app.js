@@ -709,7 +709,7 @@ if(this.n>=sampleRate)this.flush();return true}}registerProcessor('ldj-rec',R);`
     return { t, dur: buf.duration };
   }
   function duckTo(lv, sec) { ensureAudio(); const t = now(), k = M.duck.gain; k.cancelScheduledValues(t); k.setValueAtTime(k.value, t); k.linearRampToValueAtTime(lv, t + (sec || 0.5)); }
-  window.JHOOM = { S, D, crate, M, L, ac: () => ac, ensureAudio, setAuto, skip, takeover, say, addFiles, ready, playBuffer, duckTo, playDrop,
+  window.JHOOM = { S, D, crate, M, L, ac: () => ac, now: () => ac.currentTime, fxDeck, beatSec, nextBeat, playRoll, base, rateNow, DROPS, ensureAudio, setAuto, skip, takeover, say, addFiles, ready, playBuffer, duckTo, playDrop,
     drop: () => $('p-drop').click(), setBias: b => { S.bias = b; if (!S.committed) S.next = null; }, setLenSec: () => setLen(),
     nowPlaying: () => { const d = S.live ? D[S.live] : fxDeck(); return d && d.track && d.playing ? { title: d.track.title, bpm: d.track.bpm * rateNow(d), key: d.track.key, deck: d.id, energy: d.track.energy, pos: posNow(d), dur: d.track.dur } : null; },
     upNext: () => S.next ? { title: S.next.track.title, bpm: S.next.track.bpm, tech: S.next.tech } : null,

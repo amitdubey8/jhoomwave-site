@@ -240,6 +240,7 @@
   }
   const TECH = {
     bassSwap: { label: 'Bass swap blend', overlap: true, beats: 32 },
+    fusion: { label: 'Fusion mashup (both songs together)', overlap: true, beats: 64 },
     filterSweep: { label: 'Filter sweep', overlap: true, beats: 16 },
     echoOut: { label: 'Echo out', overlap: false, beats: 1 },
     quickCut: { label: 'Quick cut on the phrase', overlap: false, beats: 0 },
@@ -254,6 +255,7 @@
     const dE = ctx.dE || 0, k = ctx.key ?? 0.5;
     const w = ctx.fitOk ? {
       bassSwap: (k >= 0.85 ? 4 : k >= 0.5 ? 2 : 0.3) * (ctx.hurry ? 0.15 : 1) * (dE > 0.3 ? 0.5 : 1),
+      fusion: (k >= 0.85 && !ctx.hurry && dE > -0.25 && dE < 0.3 ? 1.6 : 0) * (ctx.fusion ?? 1),
       filterSweep: 1.4 + (dE < -0.1 ? 1.2 : 0) + (k < 0.5 ? 0.6 : 0),
       echoOut: 0.7 + (dE < -0.1 ? 0.8 : 0),
       quickCut: 0.5 + (dE > 0.2 ? 0.8 : 0),
@@ -275,7 +277,7 @@
     const rateA = rateAt(A.segs, now), effA = ta.bpm * rateA, fit = tempoFit(effA, tb.bpm);
     let tech = opts.tech; const T = () => TECH[tech];
     if (T().overlap && !fit.ok) tech = 'echoOut';
-    let L = tech === 'bassSwap' ? (opts.hurry ? 16 : 32) : tech === 'filterSweep' ? (opts.hurry ? 8 : 16) : 0;
+    let L = tech === 'fusion' ? 64 : tech === 'bassSwap' ? (opts.hurry ? 16 : 32) : tech === 'filterSweep' ? (opts.hurry ? 8 : 16) : 0;
     const pre = tech === 'loopRollDrop' ? 8 : tech === 'brake' ? 2 : (tech === 'echoOut' || tech === 'backspin') ? 1 : 0;
     const beatA = k => timeAtPos(A.segs, beatPos(ta, k));
     // anchor K: the A beat where B's first downbeat lands
@@ -285,7 +287,9 @@
     const earliest = k => beatA(k - pre) >= now + lead;
     if (opts.hurry) { const every = opts.hurry === 'phrase' ? 16 : 4; K = curK + 1; while (((K - ta.db0) % every + every) % every || !earliest(K)) K++; }
     else { K = ta.mixOutBeat + (T().overlap ? 0 : 16); if (K + L > lastK) K = ta.mixOutBeat; if (opts.minK != null) K = Math.max(K, opts.minK);
-      while (!earliest(K)) K += 4; }
+      while (!earliest(K)) K += 4;
+      if (tech === 'fusion' && K + L > lastK) { let k2 = lastK - L; k2 -= ((k2 - ta.db0) % 16 + 16) % 16; if (k2 > curK && earliest(k2)) K = k2; } }
+    if (tech === 'fusion' && K + L > lastK) { tech = 'bassSwap'; L = 32; }
     if (K + L > lastK) { // not enough song left: shorter overlap, then non-overlapping
       if (tech === 'bassSwap' && K + 16 <= lastK) L = 16; else if (T().overlap && K + 8 <= lastK) { tech = 'filterSweep'; L = 8; } else if (T().overlap) { tech = 'quickCut'; L = 0; } }
     if (K > lastK) K = Math.max(curK + 1, lastK);
@@ -300,7 +304,15 @@
     let tEnd = tK, stopA = tK + 0.02;
     // defaults for B at its start
     E('B', 'fader', tK - 0.02, 0); E('B', 'low', tK - 0.02, 1); E('B', 'mid', tK - 0.02, 1); E('B', 'high', tK - 0.02, 1); E('B', 'lp', tK - 0.02, 20000); E('B', 'hp', tK - 0.02, 10);
-    if (tech === 'bassSwap') {
+    if (tech === 'fusion') {   // 16 bars of both songs: A's groove + B's melody/vocal, then swap the bass and let A's top ride over B
+      const k1 = K + 16, kh = K + 32, k3 = K + 48, kE = K + 64;
+      E('B', 'low', tK - 0.02, 0); E('B', 'high', tK - 0.02, 0.7); E('B', 'fader', tK + 4 * beat, 0.9, 'lin');
+      E('A', 'mid', tK, 1); E('A', 'mid', beatA(K + 4), 0.55, 'lin'); E('A', 'high', tK, 1); E('A', 'high', beatA(k1), 0.75, 'lin');
+      E('A', 'low', beatA(kh) - 0.015, 1); E('A', 'low', beatA(kh) + 0.015, 0, 'lin'); E('B', 'low', beatA(kh) - 0.015, 0); E('B', 'low', beatA(kh) + 0.015, 1, 'lin');
+      E('B', 'high', beatA(kh), 1); E('B', 'fader', beatA(kh), 1);
+      E('A', 'fader', beatA(k3), 1); E('A', 'fader', beatA(kE), 0, 'lin');
+      tEnd = beatA(kE); stopA = tEnd + 0.02;
+    } else if (tech === 'bassSwap') {
       const kq = K + L / 4, kh = K + L / 2, k3 = K + 3 * L / 4, kE = K + L;
       E('B', 'low', tK - 0.02, 0); E('B', 'high', tK - 0.02, 0.6);
       E('B', 'fader', beatA(kq), 1, 'lin'); E('B', 'high', beatA(kh), 1, 'lin');

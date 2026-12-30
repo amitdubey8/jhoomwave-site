@@ -219,6 +219,6 @@
   document.addEventListener('pointerdown', function once() { document.removeEventListener('pointerdown', once); loadVoices(); }, { once: true });
   syncClock(); setInterval(syncClock, 10 * 60000);
   if (Q.has('rehearse')) P.rehearse = Date.now() + (+Q.get('rehearse') || 90) * 1000;
-  window.JHOOM_PARTY = { P, speak, dedication, phaseNow, target: () => target(), rehearse: s => { P.cd = null; P.rehearse = nowMs() + s * 1000; } };
+  window.JHOOM_PARTY = { P, log, speak, dedication, phaseNow, target: () => target(), rehearse: s => { P.cd = null; P.rehearse = nowMs() + s * 1000; } };
   log('party layer ready');
 })();
