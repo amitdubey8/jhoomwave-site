@@ -117,7 +117,7 @@
         t.status = 'analysing'; renderCrate();
         try { const b = await decodeLow(f); const n = b.length, mono = new Float32Array(n), c0 = b.getChannelData(0), c1 = b.numberOfChannels > 1 ? b.getChannelData(1) : c0;
           for (let i = 0; i < n; i++) mono[i] = (c0[i] + c1[i]) * 0.5;
-          const r = await analyseOff(mono, b.sampleRate); Object.assign(t, r); t.trimDb = L.clamp(-14 - r.rmsDb, -9, 6); t.preview = !t.demo && r.dur < L.PREVIEW_MAX_S; t.hot = [null, null, null, null]; t.status = 'ready';
+          const r = await analyseOff(mono, b.sampleRate); Object.assign(t, r); applyCueSheet(t); t.trimDb = L.clamp(-14 - r.rmsDb, -9, 6); t.preview = !t.demo && r.dur < L.PREVIEW_MAX_S; t.hot = [null, null, null, null]; t.status = 'ready';
           L.normaliseEnergy(crate.filter(x => x.status === 'ready'));
           say(`"${t.title}": ${t.bpm.toFixed(1)} BPM${t.octaveSuspect ? ' (or ' + t.altBpm + '? check ×2/÷2)' : ''}${t.preview ? ', PREVIEW (under 90 s)' : ''}, key ${t.key}, mix-in ${fmt(L.beatPos(t, t.mixInBeat))}, mix-out ${fmt(L.beatPos(t, t.mixOutBeat))}.`, 'ANALYSED');
         } catch (e) { t.status = 'error'; t.err = String(e && e.message || e); say(`Could not read "${t.title}" (${t.err}).`); }
@@ -700,6 +700,12 @@ if(this.n>=sampleRate)this.flush();return true}}registerProcessor('ldj-rec',R);`
       M.recData = { chunks: [], t0: null, st: null }; M.rec.port.onmessage = e => { const r = M.recData; if (r.t0 === null) r.t0 = e.data.t0; r.st = e.data.st; r.chunks.push([e.data.L, e.data.R]); };
     });
   }
+  /* JHOOMWAVE cue sheets: measured section times for our own tracks (the analyser's downbeat/outro guess can miss on
+     EDM with mid-song breaks). Times in seconds from the measured QA; converted onto the analysed beat grid. */
+  const CUE_SHEETS = [{ re: /midnight\s*ignition/i, downbeat: 45.117, mixIn: 15.116, drop: 45.117, mixOut: 180.12 }];
+  function applyCueSheet(t) { try { const c = CUE_SHEETS.find(x => x.re.test(t.title || '')); if (!c || !t.spb) return;
+    const kb = sec => Math.round((sec - t.firstBeat) / t.spb), kd = kb(c.downbeat);
+    t.db0 = ((kd % 4) + 4) % 4; t.mixInBeat = kb(c.mixIn); t.dropBeat = kb(c.drop); t.mixOutBeat = Math.min(kb(c.mixOut), t.lastBeat - 32); t.outWhy = 'JHOOMWAVE cue sheet'; } catch (e) {} }
   /* party/event layer hook (site/console/v3/party.js). Control only: the party layer can never block the audio clock. */
   function playBuffer(buf, text, duck) {
     ensureAudio(); const t = now() + 0.03, s = ac.createBufferSource(); s.buffer = buf; s.connect(M.drops); s.start(t);
