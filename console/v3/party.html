@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JHOOM · New Year's Eve 2027</title>
+<meta name="robots" content="noindex">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05030b;color:#fff;overflow:hidden;font-family:Mont,Montserrat,Inter,system-ui,sans-serif;cursor:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.top{position:fixed;top:4vh;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{display:flex;align-items:center;gap:1.2vw;font-weight:600;letter-spacing:.5em;font-size:1.6vw}
+.brand img{height:3.4vw}
+.live{font-size:1.1vw;letter-spacing:.35em;padding:.6vw 1.2vw;border:1px solid #ff4fa3aa;border-radius:3vw;color:#ffb3db}
+.live i{display:inline-block;width:.7vw;height:.7vw;border-radius:50%;background:#ff3f8e;margin-right:.7vw;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+.center{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;text-align:center;pointer-events:none}
+.cdl{font-size:1.3vw;letter-spacing:.6em;color:#ffcf7a;margin-bottom:1vw}
+.cd{font-size:9vw;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 3vw #ff3f8e88}
+.cd.big{font-size:30vw;line-height:1;color:#ffe3a3;text-shadow:0 0 5vw #ffb000}
+.hny{display:none;font-size:7.5vw;font-weight:700;letter-spacing:.06em;background:linear-gradient(90deg,#ffe3a3,#ff8ad8,#9f7bff,#ffe3a3);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:g 3s linear infinite}
+.hny small{display:block;font-size:3vw;letter-spacing:.5em;margin-top:1vw}
+@keyframes g{to{background-position:300%}}
+.mc{position:fixed;left:8vw;right:8vw;bottom:24vh;z-index:3;text-align:center;font-size:2.6vw;line-height:1.35;opacity:0;transition:opacity .6s;text-shadow:0 .2vw 1.5vw #000}
+.mc.on{opacity:1}
+.mc b{display:block;font-size:1vw;letter-spacing:.5em;color:#ff8ad8;margin-bottom:.8vw}
+.ded{position:fixed;top:24vh;left:0;right:0;text-align:center;z-index:3;display:none}
+.ded .k{font-size:1.2vw;letter-spacing:.6em;color:#ffcf7a}.ded .n{font-size:5vw;font-weight:700;margin-top:1vw}.ded .f{font-size:1.8vw;color:#ddd;margin-top:.6vw}
+.bot{position:fixed;left:5vw;right:5vw;bottom:5vh;display:flex;justify-content:space-between;align-items:flex-end;z-index:2}
+.np small{display:block;font-size:1vw;letter-spacing:.45em;color:#ff8ad8;margin-bottom:.6vw}.np b{font-size:2.4vw;font-weight:600}.np span{display:block;font-size:1.1vw;color:#bbb;margin-top:.4vw;letter-spacing:.1em}
+.ph{text-align:right}.ph small{display:block;font-size:1vw;letter-spacing:.45em;color:#9f7bff;margin-bottom:.6vw}.ph b{font-size:1.8vw}
+.speak{display:inline-block;margin-left:1vw;height:1.4vw;vertical-align:middle}
+.speak i{display:inline-block;width:.35vw;margin:0 .12vw;background:#ff8ad8;border-radius:.2vw;height:30%;animation:s .5s infinite alternate}
+.speak i:nth-child(2){animation-delay:.15s}.speak i:nth-child(3){animation-delay:.3s}@keyframes s{to{height:100%}}
+.hide{display:none!important}
+#go{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#05030bf2;font-size:1.6vw;letter-spacing:.3em;cursor:pointer}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div class="top"><div class="brand"><img src="jw_mark.png" alt="" onerror="this.remove()">JHOOM</div><div class="live"><i></i>AI DJ LIVE</div></div>
+<div class="center"><div class="cdl" id="cdl">COUNTDOWN TO 2027</div><div class="cd" id="cd">--:--:--</div><div class="hny" id="hny">HAPPY NEW YEAR<small>2 0 2 7</small></div></div>
+<div class="ded" id="ded"><div class="k">SPECIAL DEDICATION</div><div class="n" id="ded-n"></div><div class="f" id="ded-f"></div></div>
+<div class="mc" id="mc"><b>JHOOM <span class="speak" id="spk"><i></i><i></i><i></i></span></b><span id="mc-t"></span></div>
+<div class="bot"><div class="np"><small>NOW PLAYING</small><b id="np">Party is about to begin</b><span id="np2"></span></div><div class="ph"><small>TONIGHT</small><b id="ph">New Year's Eve</b></div></div>
+<div id="go">TAP ONCE FOR FULL SCREEN</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'), x=cv.getContext('2d');
+let W,H,dpr; function rs(){dpr=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr} rs(); addEventListener('resize',rs);
+let st=null, last=0, lvl=0, bins=new Array(32).fill(0), parts=[];
+const bc='BroadcastChannel' in window?new BroadcastChannel('jhoom-party'):null;
+if(bc){bc.onmessage=e=>{if(e.data&&e.data.type==='state'){st=e.data;last=Date.now()}}; setInterval(()=>bc.postMessage({type:'hello'}),1000)}
+$('go').onclick=()=>{$('go').remove();document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+const MID=Date.UTC(2026,11,31,18,30,0);
+const pad=n=>String(n).padStart(2,'0');
+function ui(){
+  const fresh=st&&Date.now()-last<3000, now=fresh?st.t+(Date.now()-last):Date.now(), tgt=fresh?st.target:MID, left=(tgt-now)/1000;
+  const cel=(fresh&&st.celebrate)||(left<=0&&left>-60);
+  $('hny').style.display=cel?'block':'none'; $('cd').classList.toggle('hide',cel); $('cdl').classList.toggle('hide',cel||left<=0);
+  if(!cel){ if(left>0&&left<=10.5){$('cd').classList.add('big');$('cd').textContent=Math.ceil(left)}
+    else{$('cd').classList.remove('big'); if(left>0){const s=Math.floor(left),h=Math.floor(s/3600);$('cd').textContent=(h?pad(h)+':':'')+pad(Math.floor(s%3600/60))+':'+pad(s%60)} else {$('cd').textContent='2027'; $('cdl').classList.add('hide')}}}
+  if(fresh&&st.np){$('np').textContent=st.np.title;$('np2').textContent=st.np.bpm+' BPM'+(st.next?'  ·  AI mixing next: '+st.next:'')}
+  else if(!fresh){$('np').textContent='JHOOM AI DJ';$('np2').textContent=''}
+  $('ph').textContent=fresh?st.phase:"New Year's Eve";
+  const mc=fresh&&st.mc; $('mc').classList.toggle('on',!!mc); if(mc)$('mc-t').textContent=mc; $('spk').style.visibility=fresh&&st.speaking?'visible':'hidden';
+  const d=fresh&&st.ded; $('ded').style.display=d?'block':'none'; if(d){$('ded-n').textContent=d.to;$('ded-f').textContent=(d.from?'from '+d.from:'')+(d.msg?'  ·  '+d.msg:'')}
+  return {cel,left,fresh};
+}
+function firework(){const cx=W*(.15+Math.random()*.7),cy=H*(.12+Math.random()*.4),hue=[330,45,270,190][Math.floor(Math.random()*4)];
+  for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=(2+Math.random()*5)*dpr;parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,h:hue+Math.random()*30})}}
+function draw(ts){
+  requestAnimationFrame(draw); const u=ui();
+  const tb=u.fresh&&st.bins&&st.bins.length?st.bins:bins.map((_,i)=>40+30*Math.sin(ts/700+i/3));
+  for(let i=0;i<32;i++)bins[i]+= (tb[i]-bins[i])*.35;
+  const bass=(bins[0]+bins[1]+bins[2])/3/255, mid=bins.slice(6,16).reduce((a,b)=>a+b,0)/10/255; lvl+=(bass-lvl)*.2;
+  x.fillStyle='rgba(5,3,11,.28)'; x.fillRect(0,0,W,H);
+  const cx=W/2, cy=H/2, R=Math.min(W,H)*(.22+.06*lvl);
+  const gr=x.createRadialGradient(cx,cy,R*.2,cx,cy,R*2.2); gr.addColorStop(0,`rgba(255,63,142,${.12+.25*lvl})`); gr.addColorStop(.5,`rgba(123,47,247,${.08+.12*mid})`); gr.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=gr; x.fillRect(0,0,W,H);
+  x.save(); x.translate(cx,cy); x.rotate(ts/9000);
+  for(let i=0;i<64;i++){const b=bins[i%32]/255, a=i/64*Math.PI*2, r1=R*1.05, r2=r1+R*.55*b+4*dpr;
+    x.strokeStyle=`hsla(${300+60*Math.sin(a+ts/3000)},100%,${55+20*b}%,${.35+.6*b})`; x.lineWidth=(3+5*b)*dpr; x.lineCap='round';
+    x.beginPath(); x.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); x.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); x.stroke()}
+  x.restore();
+  x.strokeStyle=`rgba(255,180,90,${.25+.4*lvl})`; x.lineWidth=2*dpr; x.beginPath(); x.arc(cx,cy,R*.98,0,Math.PI*2); x.stroke();
+  if(u.cel&&Math.random()<.12)firework(); if(!u.cel&&lvl>.75&&Math.random()<.02)firework();
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*dpr;p.vx*=.985;p.life-=.012; x.fillStyle=`hsla(${p.h},100%,65%,${Math.max(0,p.life)})`; x.fillRect(p.x,p.y,2.6*dpr,2.6*dpr)}
+  parts=parts.filter(p=>p.life>0);
+}
+requestAnimationFrame(draw);
+if(navigator.wakeLock){const w=()=>navigator.wakeLock.request('screen').catch(()=>{});w();document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&w())}
+})();
+</script>
+</body></html>

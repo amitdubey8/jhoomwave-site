@@ -700,6 +700,20 @@ if(this.n>=sampleRate)this.flush();return true}}registerProcessor('ldj-rec',R);`
       M.recData = { chunks: [], t0: null, st: null }; M.rec.port.onmessage = e => { const r = M.recData; if (r.t0 === null) r.t0 = e.data.t0; r.st = e.data.st; r.chunks.push([e.data.L, e.data.R]); };
     });
   }
+  /* party/event layer hook (site/console/v3/party.js). Control only: the party layer can never block the audio clock. */
+  function playBuffer(buf, text, duck) {
+    ensureAudio(); const t = now() + 0.03, s = ac.createBufferSource(); s.buffer = buf; s.connect(M.drops); s.start(t);
+    const k = M.duck.gain, lv = duck == null ? 0.35 : duck; k.cancelScheduledValues(t); k.setValueAtTime(k.value, t); k.linearRampToValueAtTime(lv, t + 0.25);
+    k.setValueAtTime(lv, t + buf.duration); k.linearRampToValueAtTime(1, t + buf.duration + 0.8);
+    if (text) { const mc = $('mc'); mc.textContent = text; mc.hidden = false; clearTimeout(playDrop.h); playDrop.h = setTimeout(() => { mc.hidden = true; }, buf.duration * 1000 + 1500); }
+    return { t, dur: buf.duration };
+  }
+  function duckTo(lv, sec) { ensureAudio(); const t = now(), k = M.duck.gain; k.cancelScheduledValues(t); k.setValueAtTime(k.value, t); k.linearRampToValueAtTime(lv, t + (sec || 0.5)); }
+  window.JHOOM = { S, D, crate, M, L, ac: () => ac, ensureAudio, setAuto, skip, takeover, say, addFiles, ready, playBuffer, duckTo, playDrop,
+    drop: () => $('p-drop').click(), setBias: b => { S.bias = b; if (!S.committed) S.next = null; }, setLenSec: () => setLen(),
+    nowPlaying: () => { const d = S.live ? D[S.live] : fxDeck(); return d && d.track && d.playing ? { title: d.track.title, bpm: d.track.bpm * rateNow(d), key: d.track.key, deck: d.id, energy: d.track.energy, pos: posNow(d), dur: d.track.dur } : null; },
+    upNext: () => S.next ? { title: S.next.track.title, bpm: S.next.track.bpm, tech: S.next.tech } : null,
+    mixing: () => !!S.committed };
   if (TEST) window.LDJV3 = {
     S, D, crate, LOG, M, ac: () => ac,
     status: () => ({ ready: ready().length, total: crate.length, history: S.history.length, committed: !!S.committed, live: S.live, t: ac ? ac.currentTime : 0, rec: M.recData ? M.recData.chunks.length : 0 }),
